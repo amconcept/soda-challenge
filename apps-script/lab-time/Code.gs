@@ -56,9 +56,9 @@ const HINTS = {
   'twists': 'Optional. Empty hides it',
   'students see the board': 'Yes shows icons, prompts, times',
   'show on the sod+a map': 'Yes shares icons and prompts',
-  'phase 1 due': 'Like 2027-02-12',
+  'phase 1 due': 'Double-click for a calendar',
   'school days lost before phase 1': 'Still ahead. Lower as they pass',
-  'phase 2 due': 'Like 2027-04-30',
+  'phase 2 due': 'Double-click for a calendar',
   'school days lost in phase 2': 'Holidays, PD days, events',
 };
 const hint_ = (label) => HINTS[label.toLowerCase()] || '';
@@ -121,12 +121,15 @@ const RENAMED_ROWS = [
 // Answers: one short row per student, a summary to read at a glance.
 // Numbers rather than sentences, short headers with notes on them. The
 // day-by-day schedule is on the team board, where it reads as a picture
-// rather than ten columns of text. The last four columns are for the
-// page and stay hidden. No Who column: names must never be typed into a
-// sheet SOD+A holds. The code and estimate reach only the student's own
-// pages and the teacher.
-const FIXED = ['Prompt', 'Code', 'Plan h/wk', 'Estimate h', 'Done h', '✓', 'Updated', 'Phase', 'Slots', 'Icon', 'ID'];
+// rather than ten columns of text. The first column is the student's
+// icon as a picture, so a row is recognised at a glance, the way the
+// student is recognised on the board. The last four columns are for the
+// page and stay hidden; Pixels is the icon as the page stores it. No Who
+// column: names must never be typed into a sheet SOD+A holds. The code
+// and estimate reach only the student's own pages and the teacher.
+const FIXED = ['Icon', 'Prompt', 'Code', 'Plan h/wk', 'Estimate h', 'Done h', '✓', 'Updated', 'Phase', 'Slots', 'Pixels', 'ID'];
 const FIXED_NOTES = [
+  'The icon the student drew.',
   'Picked by the student from your lists.',
   "The student's code, for Load my settings and checking in. Tell them if they forget it.",
   'Hours a week from the times they picked.',
@@ -136,8 +139,13 @@ const FIXED_NOTES = [
   'Last saved.',
   'The phase the estimate is for.', 'For the page.', 'For the page.', 'For the page.',
 ];
-const COL = { prompt: 1, code: 2, plan: 3, est: 4, done: 5, box: 6, updated: 7, phase: 8, slots: 9, icon: 10, id: 11 };
-const VISIBLE = 7; // columns after this are hidden
+const COL = { pic: 1, prompt: 2, code: 3, plan: 4, est: 5, done: 6, box: 7, updated: 8, phase: 9, slots: 10, icon: 11, id: 12 };
+const VISIBLE = 8; // columns after this are hidden
+
+// The page's palette, in the page's order (public/lab-time/index.html). An
+// icon is one hex digit per pixel, an index into this list; 0 is empty.
+const PALETTE = ['', '#1a1a1a', '#ffffff', '#f15060', '#ff6c2f', '#ffe800', '#00a95c', '#00838a',
+  '#3d5588', '#765ba7', '#ff48b0', '#bb8b41', '#ffb511', '#82d8d5', '#5ec8e5', '#9d7ad2'];
 const sameHeader_ = (row) => FIXED.every((h, i) => String(row[i] || '') === h);
 
 /* ================================================================
@@ -392,10 +400,11 @@ function doPost(e) {
     const old = target ? cleanCode_(sheet.getRange(target, COL.code, 1, 1).getValues()[0][0]) : '';
     const code = old || newCode_(codesIn_(sheet));
     const est = entry.estimate;
-    const row = [safe_(entry.prompt), code, planHours_(cfg, entry.slots), est ? est.hours : '', doneHours_(cfg, entry.id),
+    const row = ['', safe_(entry.prompt), code, planHours_(cfg, entry.slots), est ? est.hours : '', doneHours_(cfg, entry.id),
       entry.checkbox ? '✓' : '', new Date(), est ? est.phase : '', entry.slots.join(','), entry.icon, entry.id];
     if (target) sheet.getRange(target, 1, 1, row.length).setValues([row]);
-    else sheet.appendRow(row);
+    else { sheet.appendRow(row); target = sheet.getLastRow(); }
+    setPicture_(sheet, target, entry.icon);
     sheet.getRange(1, COL.box).setNote(cfg.checkbox || 'The checkbox question in Settings.');
     return json_({ ok: true, code: code });
   } catch (err) {
@@ -408,6 +417,13 @@ function doPost(e) {
 /* ================================================================
    Settings
    ================================================================ */
+
+// Due dates are real date cells with a calendar, shown as "Feb 10, 2027".
+// However a date is typed, the sheet turns it into a date and shows it
+// back with the month spelled out, so a facilitator sees at once how it
+// was read. Anything that isn't a date is refused.
+const DATE_FORMAT = 'mmm d, yyyy';
+const DUE_LABELS = ['phase 1 due', 'phase 2 due'];
 
 function settingsSheet_() {
   const ss = school_();
@@ -427,6 +443,7 @@ function settingsSheet_() {
   const head = top.length + 1; // the Time slot row
   sh.getRange('B:B').setNumberFormat('@'); // plain text, so "8:15" stays "8:15"
   sh.getRange(1, 1, rows.length, 4).setValues(rows);
+  dateCells_(sh);
   sh.getRange('A1').setFontWeight('bold').setFontSize(13);
   sh.getRange(head, 1, 1, 3).setFontWeight('bold');
   // Column C holds hints for the settings (grey) and minutes for the
@@ -499,9 +516,34 @@ function upgradeSettings_() {
       sh.getRange(head + 1, 3, Math.max(1, sh.getMaxRows() - head), 1).setFontColor('#0e0d0c');
       minutesList_(sh, head);
     }
+    dateCells_(sh);
   } finally {
     lock.releaseLock();
   }
+}
+
+// Makes the due date cells into calendar cells. A date already typed as
+// text (from before, when the column was plain text) becomes a real date,
+// read with dateText_; one that can't be read stays as typed and the
+// sheet marks it, so the facilitator can pick it again.
+function dateCells_(sh) {
+  const values = sh.getDataRange().getDisplayValues();
+  const labels = values.map((r) => String(r[0]).trim().toLowerCase());
+  const rows = DUE_LABELS.map((l) => labels.indexOf(l)).filter((r) => r >= 0);
+  const texts = rows.map((r) => String(values[r][1]).trim());
+  const dayFirst = dayFirst_(texts);
+  const rule = SpreadsheetApp.newDataValidation().requireDate().setAllowInvalid(false)
+    .setHelpText('Pick a date. Double-click for a calendar.').build();
+  rows.forEach((r, k) => {
+    const cell = sh.getRange(r + 1, 2);
+    const raw = cell.getValue();
+    cell.setNumberFormat(DATE_FORMAT); // this cell only; the rest of the column stays plain text
+    if (!(raw instanceof Date) && texts[k]) {
+      const iso = dateText_(raw, texts[k], dayFirst);
+      cell.setValue(iso || texts[k]); // "2027-02-10" in a date cell becomes the date
+    }
+    cell.setDataValidation(rule);
+  });
 }
 
 function readSettings_() {
@@ -510,17 +552,20 @@ function readSettings_() {
   // date. Raw values too, for a due date the sheet has made into a date.
   const values = range.getDisplayValues();
   const raw = range.getValues();
+  const formats = range.getNumberFormats();
   const map = {};
   const rawMap = {};
   let staleHints = false;
+  let plainDates = false; // a due date cell that isn't a calendar cell yet
   let i = 0;
   for (; i < values.length; i++) {
     const label = String(values[i][0]).trim().toLowerCase();
     if (label === 'time slot') break;
     if (label) { map[label] = String(values[i][1]).trim(); rawMap[label] = raw[i][1]; }
     if (hint_(label) && String(values[i][2]) !== hint_(label)) staleHints = true;
+    if (DUE_LABELS.indexOf(label) >= 0 && formats[i][1] !== DATE_FORMAT) plainDates = true;
   }
-  const needsUpgrade = i < values.length && (staleHints ||
+  const needsUpgrade = i < values.length && (staleHints || plainDates ||
     ADDED_ROWS.some((r) => !(r[0].toLowerCase() in map)) || String(values[i][2]).trim().toLowerCase() !== SLOT_HEAD[2].toLowerCase());
 
   const slots = [];
@@ -547,9 +592,13 @@ function readSettings_() {
     days.push([k, label]);
   });
 
+  // Dates typed with slashes (02/10/2027) are read in the order the
+  // facilitator used: a date like 04/30/2027 can only be month first, so
+  // the other one is read the same way. See dayFirst_.
+  const dueTexts = [map['phase 1 due'], map['phase 2 due']];
   const phase = (n, dueLabel, lostLabel) => {
     const text = map[dueLabel] || '';
-    const due = dateText_(rawMap[dueLabel], text);
+    const due = dateText_(rawMap[dueLabel], text, dayFirst_(dueTexts));
     return { name: 'Phase ' + n, due: due, unreadable: !!text && !due, lost: Math.max(0, Math.min(200, Math.round(parseFloat(map[lostLabel]) || 0))) };
   };
 
@@ -617,17 +666,41 @@ function list_(v) {
 // Due dates go to the page as yyyy-mm-dd. 2027-02-12 and "Feb 12 2027"
 // both work, and so does a cell the sheet has already made a date.
 // 12/02/2027 does not: it could be December or February.
-function dateText_(raw, text) {
+function dateText_(raw, text, dayFirst) {
   const iso = (d) => Utilities.formatDate(d, tz_(), 'yyyy-MM-dd');
+  const two = (v) => ('0' + v).slice(-2);
   if (raw instanceof Date && !isNaN(raw)) return iso(raw);
   const t = String(text || '').trim();
   const m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  if (m) return m[1] + '-' + two(m[2]) + '-' + two(m[3]);
+  // 02/10/2027, 2/10/27, 10.02.2027
+  const s = t.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2}|\d{4})$/);
+  if (s) {
+    const a = +s[1], b = +s[2];
+    const [mo, d] = a > 12 ? [b, a] : b > 12 ? [a, b] : dayFirst ? [b, a] : [a, b];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+    return (s[3].length === 2 ? '20' + s[3] : s[3]) + '-' + two(mo) + '-' + two(d);
+  }
   if (/[a-z]/i.test(t)) {
     const d = new Date(t);
     if (!isNaN(d)) return iso(d);
   }
   return '';
+}
+
+// Day first or month first, for slash dates that could be either. A date
+// that can only be one way (30 can't be a month) decides for both due
+// dates; otherwise the sheet's language does: month first for US English,
+// day first for everywhere else.
+function dayFirst_(texts) {
+  for (const t of texts) {
+    const s = String(t || '').trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.]\d{2,4}$/);
+    if (s && +s[1] > 12) return true;
+    if (s && +s[2] > 12) return false;
+  }
+  let loc = '';
+  try { loc = school_().getSpreadsheetLocale(); } catch (err) {}
+  return !/^en_US/i.test(loc);
 }
 
 // Everything the student page needs, and nothing it shouldn't see.
@@ -684,7 +757,7 @@ function answersSheet_(cfg) {
     const c = {
       prompt: at('Prompt'), code: at('Code'), est: at('Estimate h', 'Estimate (hours)'),
       phase: at('Phase', 'Estimate for'), box: at('✓', 'Checkbox'), updated: at('Updated'),
-      slots: at('Slots'), icon: at('Icon'), id: at('ID'),
+      slots: at('Slots'), icon: at('Pixels', 'Icon'), id: at('ID'), // Icon held the pixels before the picture column
     };
     if (c.prompt < 0 || c.id < 0) {
       let name = 'Answers before update', n = 2;
@@ -703,13 +776,14 @@ function answersSheet_(cfg) {
         const est = Number(get(r, c.est)) || '';
         let code = cleanCode_(get(r, c.code));
         if (!code) { code = newCode_(taken); taken[code] = true; }
-        return [get(r, c.prompt), code, planHours_(cfg, slots), est, doneHours_(cfg, String(get(r, c.id)), visits),
+        return ['', get(r, c.prompt), code, planHours_(cfg, slots), est, doneHours_(cfg, String(get(r, c.id)), visits),
           /yes|✓/i.test(String(get(r, c.box))) ? '✓' : '', get(r, c.updated),
           est ? (/2/.test(String(get(r, c.phase))) ? 2 : 1) : '', slots.join(','), get(r, c.icon), get(r, c.id)];
       });
       sh.clear();
       sh.getRange(1, 1, 1, FIXED.length).setValues([FIXED]);
       if (rows.length) sh.getRange(2, 1, rows.length, FIXED.length).setValues(rows);
+      rows.forEach((r, i) => setPicture_(sh, i + 2, r[COL.icon - 1]));
       styleAnswers_(sh, cfg);
     }
   }
@@ -730,14 +804,66 @@ function styleAnswers_(sh, cfg) {
   notes[COL.box - 1] = (cfg && cfg.checkbox) || 'The checkbox question in Settings.';
   sh.getRange(1, 1, 1, FIXED.length).setFontWeight('bold').setNotes([notes]);
   sh.setFrozenRows(1);
-  sh.setFrozenColumns(1);
+  sh.setFrozenColumns(2); // icon and prompt stay in view
   sh.hideColumns(VISIBLE + 1, FIXED.length - VISIBLE);
   const rows = sh.getMaxRows();
   sh.getRange(1, 1, rows, VISIBLE).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   sh.getRange(1, COL.plan, rows, COL.box - COL.plan + 1).setHorizontalAlignment('center');
   sh.getRange(2, COL.updated, Math.max(1, rows - 1), 1).setNumberFormat('mmm d');
-  [[COL.prompt, 250], [COL.code, 80], [COL.plan, 76], [COL.est, 84], [COL.done, 64], [COL.box, 36], [COL.updated, 70]]
+  [[COL.pic, 36], [COL.prompt, 250], [COL.code, 80], [COL.plan, 76], [COL.est, 84], [COL.done, 64], [COL.box, 36], [COL.updated, 70]]
     .forEach(([col, w]) => sh.setColumnWidth(col, w));
+}
+
+// The icon as a picture in its row's first cell. Made here from the
+// stored pixels, not sent by the page, so the picture always matches what
+// the page shows. A picture that fails never stops a save.
+function setPicture_(sh, row, hex) {
+  try {
+    if (!/^[0-9a-f]{144}$/.test(String(hex))) return;
+    const img = SpreadsheetApp.newCellImage().setSourceUrl(iconDataUrl_(String(hex), 4)).setAltTextTitle('Icon').build();
+    sh.getRange(row, COL.pic).setValue(img);
+    sh.setRowHeight(row, 30);
+  } catch (err) { /* the row is saved; only the picture is missing */ }
+}
+
+// A 12 x 12 icon as a small PNG, each pixel scale x scale, empty pixels
+// see-through. Written by hand because Apps Script has no canvas: an
+// indexed PNG with the palette above and uncompressed image data.
+function iconDataUrl_(hex, scale) {
+  const G = 12, S = G * scale;
+  const raw = [];
+  for (let y = 0; y < S; y++) {
+    raw.push(0); // no filter on this line
+    for (let x = 0; x < S; x++) raw.push(parseInt(hex[Math.floor(y / scale) * G + Math.floor(x / scale)], 16) || 0);
+  }
+  let a = 1, b = 0; // Adler-32, for the zlib wrapper
+  raw.forEach((v) => { a = (a + v) % 65521; b = (b + a) % 65521; });
+  const n = raw.length; // one stored block holds up to 65535 bytes; 48 x 49 is 2352
+  const zlib = [0x78, 0x01, 0x01, n & 255, n >> 8, ~n & 255, (~n >> 8) & 255].concat(raw, [b >> 8, b & 255, a >> 8, a & 255]);
+  const be = (v) => [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+  const chunk = (type, data) => {
+    const body = type.split('').map((ch) => ch.charCodeAt(0)).concat(data);
+    return be(data.length).concat(body, be(crc32_(body)));
+  };
+  const plte = [];
+  PALETTE.forEach((h) => { const t = h || '#ffffff'; plte.push(parseInt(t.slice(1, 3), 16), parseInt(t.slice(3, 5), 16), parseInt(t.slice(5, 7), 16)); });
+  const png = [137, 80, 78, 71, 13, 10, 26, 10]
+    .concat(chunk('IHDR', be(S).concat(be(S), [8, 3, 0, 0, 0])))
+    .concat(chunk('PLTE', plte))
+    .concat(chunk('tRNS', [0])) // colour 0 is see-through
+    .concat(chunk('IDAT', zlib))
+    .concat(chunk('IEND', []));
+  return 'data:image/png;base64,' + Utilities.base64Encode(png.map((v) => (v > 127 ? v - 256 : v)));
+}
+let CRC_TABLE_ = null;
+function crc32_(bytes) {
+  if (!CRC_TABLE_) {
+    CRC_TABLE_ = [];
+    for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC_TABLE_.push(c >>> 0); }
+  }
+  let c = 0xffffffff;
+  bytes.forEach((v) => { c = CRC_TABLE_[(c ^ v) & 255] ^ (c >>> 8); });
+  return (c ^ 0xffffffff) >>> 0;
 }
 
 // Hours a week from the picked times: their minutes, averaged over the

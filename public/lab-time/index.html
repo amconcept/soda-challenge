@@ -2504,7 +2504,7 @@ async function connect() {
     const fmt = (iso) => dateOf(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     const notes = c.phases.map((ph) => (ph.due
       ? `${ph.name} due ${fmt(ph.due)}, ${ph.lost} school day${ph.lost === 1 ? '' : 's'} lost.`
-      : ph.unreadable ? `${ph.name} due isn't a date this page can read. Type it like 2027-02-12.`
+      : ph.unreadable ? `${ph.name} due isn't a date yet. Double-click it in your Settings tab and pick one from the calendar.`
       : `${ph.name} has no due date yet.`));
     if (c.slots.some((s) => !s[3])) notes.push('Add minutes to the time slots with no length, or they add no hours.');
     const pr = c.prompts;
