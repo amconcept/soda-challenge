@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Shared by link while SOD+A is a pilot. Kept out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<title>SOD+A Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   LOOK
+   Same tokens as sodachallenge.org and Lab Time: seafoam wash, ink,
+   monospace body, VT323 for display. The map is the site's own "reach"
+   map: a hairline coastline, no fill, no map service.
+   ------------------------------------------------------------------ */
+:root {
+  --ink: #0e0d0c;
+  --cream: #f7f2ea;
+  --wash: #dfe9e6;
+  --line: rgb(14 13 12 / 14%);
+  --pixel: "VT323", ui-monospace, monospace;
+  --icon: 28px; /* set from PAGE.ICON_PX */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--wash); color: var(--ink); }
+body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+
+.page { padding: 6vh 5vw 8vh; max-width: 1400px; }
+.kicker { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; opacity: .7; margin: 0 0 1rem; }
+h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(2.8rem, 8vw, 4.6rem); line-height: .92; margin: 0 0 .8rem; }
+.intro { font-size: 15px; line-height: 1.7; opacity: .86; max-width: 34em; margin: 0; }
+
+/* On a phone the map keeps a readable width and scrolls sideways,
+   starting centred on the labs, rather than shrinking icons into a pile.
+   The padding leaves room for prompt bubbles and city names at the edges. */
+.map-scroll { margin-top: 1.4rem; padding: 40px 0 34px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.map { position: relative; width: 100%; min-width: 760px; }
+.map svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.land { fill: none; stroke: var(--ink); stroke-width: 1px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .8; }
+
+/* A lab: a dot on the map, with the city in small caps beside it. */
+.lab { position: absolute; width: 0; height: 0; }
+.lab-dot {
+  position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 2px var(--wash);
+}
+/* The city sits under its lab's icons, so a busy lab never hides it. */
+.lab-name {
+  position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap;
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase; pointer-events: none;
+  background: var(--wash); padding: 1px 5px; border-radius: 3px; color: rgb(14 13 12 / 65%);
+}
+
+/* Icons gather around their lab's dot in a sunflower spiral, so a busy
+   lab grows outward without icons covering each other. Each is a button,
+   so the prompt shows on hover, on focus and on tap. Nothing links out. */
+.maker {
+  position: absolute; width: var(--icon); height: var(--icon); padding: 0; margin: 0; border: 0;
+  background: #fff center / 100% no-repeat; border-radius: 4px; cursor: pointer;
+  image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgb(14 13 12 / 10%);
+  transform: translate(-50%, -50%);
+}
+.maker:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .maker.new { animation: arrive .5s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes arrive { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+}
+.tip {
+  position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 10px));
+  background: var(--cream); color: var(--ink); border-radius: 12px; padding: 8px 12px;
+  box-shadow: 0 8px 22px rgb(14 13 12 / 14%); font-family: var(--pixel); font-size: 22px; line-height: 1;
+  white-space: nowrap; pointer-events: none;
+}
+
+.status { margin-top: 1.4rem; font-size: 12px; opacity: .6; }
+.preview { display: inline-block; background: #f0c4a6; padding: 8px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 2rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="preview" id="previewBar" hidden>Preview with sample labs and icons. Nothing here is real.</p>
+  <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Live</p>
+  <h1>Working on projects today</h1>
+  <p class="intro">Each icon is a student who checked in at their lab today.</p>
+
+  <div class="map-scroll" id="scroll">
+    <div class="map" id="map">
+      <svg id="svg" role="img" aria-label="Map of SOD+A labs, with an icon for each student who checked in today">
+        <path class="land" id="land"></path>
+      </svg>
+      <div id="labs"></div>
+    </div>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
+
+<script src="world.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ==================================================================
+   SETTINGS FOR THIS PAGE. The labs come from SOD+A's Lab Time script:
+   every school in its Schools tab is a dot. Each school's own sheet
+   decides whether its check-ins show (Show on the SOD+A map, in its
+   Settings tab).
+   ================================================================== */
+const PAGE = {
+  // SOD+A's Lab Time script, the same Web app URL as in lab-time/index.html.
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwAWQrKgwFZg5qmceNz-2kUF--JoXi1rd-tOlQxoh-nx8pk2THajCE1kKKr_xmenQOz/exec',
+  REFRESH_MINUTES: 2,    // how often the map asks for today's icons
+  ICON_PX: 28,           // icon size on screen
+  SHOW_CITY_NAMES: true, // the city beside each lab's dot. false shows dots only
+  // The smallest view: Canada's populated band. The map widens from here
+  // to take in every school, so it grows as schools join.
+  HOME: { west: -128, east: -56, south: 41, north: 60 },
+  PAD: 30,               // map units of breathing room around everything
+};
+
+/* Same palette, in the same order, as Lab Time (public/lab-time). An icon
+   is stored as one hex digit per pixel, an index into this list, so the
+   two lists must stay identical. */
+const PALETTE = [
+  null, // Risograph inks, as in Lab Time
+  '#1a1a1a', '#ffffff', '#f15060', '#ff6c2f', '#ffe800', '#00a95c', '#00838a',
+  '#3d5588', '#765ba7', '#ff48b0', '#bb8b41', '#ffb511', '#82d8d5', '#5ec8e5', '#9d7ad2',
+];
+const G = 12; // icon grid, as in Lab Time
+
+/* ------------------------------------------------------------------
+   PROJECTION. The coastline was projected with Natural Earth I, scaled
+   185.02 and centred at (500, 297.54) on its 1000 x 520 sheet. Those
+   three numbers were worked out from the five cities already on the
+   site's reach map, which they reproduce to within 0.04 units, so a
+   school's latitude and longitude land on the same sheet as the coast.
+   ------------------------------------------------------------------ */
+const K = 185.02, TX = 500.0, TY = 297.54;
+function project(lat, lon) {
+  const l = (lon * Math.PI) / 180, p = (lat * Math.PI) / 180;
+  const p2 = p * p, p4 = p2 * p2;
+  const x = l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4)));
+  const y = p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)));
+  return [TX + K * x, TY - K * y];
+}
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const DEMO = params.has('demo');
+document.documentElement.style.setProperty('--icon', PAGE.ICON_PX + 'px');
+
+/* ------------------------------------------------------------------
+   The view. Home (Canada) widened to take in every school, padded, and
+   kept between 1.5 and 2.4 wide for every 1 tall, so the map never turns
+   into a sliver whatever the schools.
+   ------------------------------------------------------------------ */
+function viewBox(points) {
+  const H = PAGE.HOME;
+  const pts = points.concat([[H.north, H.west], [H.north, H.east], [H.south, H.west], [H.south, H.east], [H.north, (H.west + H.east) / 2]]
+    .map(([la, lo]) => project(la, lo)));
+  let x0 = Math.min(...pts.map((p) => p[0])) - PAGE.PAD, x1 = Math.max(...pts.map((p) => p[0])) + PAGE.PAD;
+  let y0 = Math.min(...pts.map((p) => p[1])) - PAGE.PAD, y1 = Math.max(...pts.map((p) => p[1])) + PAGE.PAD;
+  let w = x1 - x0, h = y1 - y0;
+  if (w / h < 1.5) { const add = 1.5 * h - w; x0 -= add / 2; w += add; }
+  if (w / h > 2.4) { const add = w / 2.4 - h; y0 -= add / 2; h += add; }
+  return [x0, y0, w, h];
+}
+
+/* ------------------------------------------------------------------
+   Icons. Stored as 144 hex digits; drawn once into a 12 x 12 PNG and
+   scaled up by CSS with hard pixel edges.
+   ------------------------------------------------------------------ */
+const tiny = document.createElement('canvas');
+tiny.width = tiny.height = G;
+const tctx = tiny.getContext('2d');
+const iconCache = new Map();
+function iconURL(hex) {
+  if (iconCache.has(hex)) return iconCache.get(hex);
+  tctx.clearRect(0, 0, G, G);
+  for (let i = 0; i < G * G; i++) {
+    const v = parseInt(hex[i], 16);
+    if (!v || !PALETTE[v]) continue;
+    tctx.fillStyle = PALETTE[v];
+    tctx.fillRect(i % G, Math.floor(i / G), 1, 1);
+  }
+  const url = tiny.toDataURL('image/png');
+  iconCache.set(hex, url);
+  return url;
+}
+const okIcon = (h) => typeof h === 'string' && /^[0-9a-f]{144}$/.test(h) && !/^0+$/.test(h);
+
+/* ------------------------------------------------------------------
+   Asking the script. One request, ?map=1, answers for every lab: its
+   city and today's icons and prompts, and nothing else. Icons come only
+   from schools whose facilitator said Yes. The script keeps the answer
+   for a minute, so a room full of open maps costs it one look.
+   ------------------------------------------------------------------ */
+async function getJSON(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+// The labs, checked: a place on the map, and at most 60 icons each.
+const cleanLabs = (list) => (Array.isArray(list) ? list : [])
+  .filter((s) => s && Number.isFinite(+s.lat) && Number.isFinite(+s.lon) && Math.abs(+s.lat) <= 90 && Math.abs(+s.lon) <= 180)
+  .slice(0, 300)
+  .map((s) => ({ city: String(s.city || '').slice(0, 40), xy: project(+s.lat, +s.lon),
+    icons: (Array.isArray(s.icons) ? s.icons : []).filter((x) => x && okIcon(x.icon)).slice(0, 60)
+      .map((x) => ({ icon: x.icon, prompt: String(x.prompt || '').slice(0, 100) })) }));
+async function fetchLabs() {
+  const data = await getJSON(PAGE.SCRIPT_URL + '?map=1');
+  if (!data || !data.ok) throw new Error('bad');
+  return cleanLabs(data.labs);
+}
+
+/* ------------------------------------------------------------------
+   Drawing. Icons sit on a golden-angle spiral around the dot, in screen
+   pixels, so they stay the same size however wide the map is drawn.
+   ------------------------------------------------------------------ */
+let view = null;
+let schools = [];
+const seen = new Set(); // icons already on screen, so only new ones arrive with a pop
+const spiral = (i) => {
+  const r = PAGE.ICON_PX * 0.62 * Math.sqrt(i + 1.2);
+  const a = i * 2.39996; // the golden angle, in radians
+  return [r * Math.cos(a), r * Math.sin(a)];
+};
+function draw() {
+  const host = $('labs');
+  host.textContent = '';
+  for (const s of schools) {
+    const [x, y] = s.xy;
+    const lab = document.createElement('div');
+    lab.className = 'lab';
+    lab.style.left = `${((x - view[0]) / view[2]) * 100}%`;
+    lab.style.top = `${((y - view[1]) / view[3]) * 100}%`;
+    const dot = document.createElement('span');
+    dot.className = 'lab-dot';
+    lab.appendChild(dot);
+    if (PAGE.SHOW_CITY_NAMES && s.city) {
+      const name = document.createElement('span');
+      name.className = 'lab-name';
+      name.textContent = s.city;
+      // Below the outermost icon of the spiral.
+      const n = s.icons.length;
+      const reach = n ? PAGE.ICON_PX * 0.62 * Math.sqrt(n + 0.2) + PAGE.ICON_PX / 2 : 0;
+      name.style.top = `${Math.max(9, reach + 4)}px`;
+      lab.appendChild(name);
+    }
+    s.icons.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'maker';
+      const key = s.city + '|' + m.icon + '|' + m.prompt;
+      if (!seen.has(key)) { b.classList.add('new'); seen.add(key); }
+      const [dx, dy] = spiral(i);
+      b.style.left = `${dx}px`;
+      b.style.top = `${dy}px`;
+      b.style.backgroundImage = `url("${iconURL(m.icon)}")`;
+      b.setAttribute('aria-label', m.prompt || 'A student');
+      b.dataset.prompt = m.prompt;
+      lab.appendChild(b);
+    });
+    host.appendChild(lab);
+  }
+  const n = schools.reduce((t, s) => t + s.icons.length, 0);
+  const time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('status').textContent = `${n} ${n === 1 ? 'icon' : 'icons'} today. Updated ${time}.`;
+}
+
+// The prompt bubble: hover, focus or tap an icon. One at a time.
+let tip = null;
+function showTip(b) {
+  hideTip();
+  if (!b.dataset.prompt) return;
+  tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.textContent = b.dataset.prompt;
+  const lab = b.parentElement;
+  tip.style.left = `calc(${lab.style.left} + ${b.style.left})`;
+  tip.style.top = `calc(${lab.style.top} + ${b.style.top} - ${PAGE.ICON_PX / 2}px)`;
+  $('map').appendChild(tip);
+}
+function hideTip() { if (tip) { tip.remove(); tip = null; } }
+$('labs').addEventListener('mouseover', (e) => { const b = e.target.closest('.maker'); if (b) showTip(b); });
+$('labs').addEventListener('mouseout', (e) => { if (e.target.closest('.maker')) hideTip(); });
+$('labs').addEventListener('focusin', (e) => { const b = e.target.closest('.maker'); if (b) showTip(b); });
+$('labs').addEventListener('focusout', hideTip);
+$('labs').addEventListener('click', (e) => { const b = e.target.closest('.maker'); if (b) showTip(b); });
+
+/* ------------------------------------------------------------------
+   Preview (?demo): four labs from the reach map, sample icons and
+   prompts, so the page can be seen before any school is live.
+   ------------------------------------------------------------------ */
+function sampleIcon(rng) {
+  // A plain shape filled with one colour and a few marks, roughly what a
+  // student makes from Lab Time's "Start me off". Not a generated creature.
+  const C = (G - 1) / 2;
+  const shapes = [
+    (x, y) => { const d = Math.hypot(x - C, y - C); return d > 3.7 && d < 4.8; },
+    (x, y) => x >= 2 && x <= 9 && y >= 2 && y <= 9 && (x === 2 || x === 9 || y === 2 || y === 9),
+    (x, y) => Math.abs(x - C) + Math.abs(y - C) === 5,
+  ];
+  const shape = shapes[Math.floor(rng() * shapes.length)];
+  const px = new Array(G * G).fill(0);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (shape(x, y)) px[y * G + x] = 1;
+  const fill = 3 + Math.floor(rng() * 13), mark = 3 + Math.floor(rng() * 13);
+  const q = [[5, 5]];
+  while (q.length) {
+    const [x, y] = q.pop();
+    if (x < 1 || y < 1 || x > G - 2 || y > G - 2 || px[y * G + x]) continue;
+    px[y * G + x] = fill;
+    q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  for (let k = 0; k < 3; k++) px[(1 + Math.floor(rng() * 10)) * G + 1 + Math.floor(rng() * 10)] = mark;
+  return px.map((v) => v.toString(16)).join('');
+}
+function demoSchools() {
+  let seed = 7;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const T = ['CAD', 'laser cutting', '3D printing', 'sewing', 'electronics', 'coding', 'sound recording', 'animation'];
+  const M = ['protection', 'identity', 'movement', 'memory', 'play', 'balance', 'rhythm', 'belonging'];
+  const make = (n) => Array.from({ length: n }, () => ({
+    icon: sampleIcon(rng), prompt: `${T[Math.floor(rng() * T.length)]} + ${M[Math.floor(rng() * M.length)]}`,
+  }));
+  return [
+    { city: 'Montreal', lat: 45.5017, lon: -73.5673, icons: make(7) },
+    { city: 'Calgary', lat: 51.0447, lon: -114.0719, icons: make(4) },
+    { city: 'Monterrey', lat: 25.6866, lon: -100.3161, icons: make(3) },
+    { city: 'Barcelona', lat: 41.3874, lon: 2.1686, icons: make(5) },
+  ];
+}
+
+/* ------------------------------------------------------------------
+   START
+   ------------------------------------------------------------------ */
+// New labs widen the map; a lab that leaves lets it shrink back.
+function place(list) {
+  schools = list;
+  view = viewBox(schools.map((s) => s.xy));
+  $('svg').setAttribute('viewBox', view.join(' '));
+  draw();
+}
+async function refresh() {
+  try { place(await fetchLabs()); }
+  catch { if (!schools.length) $('status').textContent = "Couldn't load the labs. Trying again in a moment."; }
+}
+async function start() {
+  const W = window.SODA_WORLD;
+  $('land').setAttribute('d', W.d);
+  if (DEMO) {
+    $('previewBar').hidden = false;
+    place(cleanLabs(demoSchools()));
+  } else if (!PAGE.SCRIPT_URL) {
+    place([]);
+    $('status').textContent = "The map isn't switched on yet.";
+  } else {
+    await refresh();
+    setInterval(() => { if (!document.hidden) refresh(); }, PAGE.REFRESH_MINUTES * 60 * 1000);
+  }
+  // On a narrow screen, start with the labs in the middle.
+  const sc = $('scroll');
+  if (sc.scrollWidth > sc.clientWidth && schools.length) {
+    const mid = schools.reduce((t, s) => t + s.xy[0], 0) / schools.length;
+    sc.scrollLeft = ((mid - view[0]) / view[2]) * sc.scrollWidth - sc.clientWidth / 2;
+  }
+}
+start();
+})();
+</script>
+</body>
+</html>
