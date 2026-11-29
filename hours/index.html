@@ -80,6 +80,7 @@ h1 {
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
   padding: 9px 14px; cursor: pointer;
 }
+a.tool { color: inherit; text-decoration: none; display: inline-flex; align-items: center; }
 .tool:hover, .tool:focus-visible { outline: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .tool[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
 
@@ -512,12 +513,15 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
          they change; codes come from the script. -->
     <div class="tab" id="tab-students" hidden>
       <h3>Set up prompts</h3>
-      <p class="intro" id="promptWhy">Prompts are how the SOD+A Challenge starts, and how a student is known. There are no names. Instead of a finished project, a prompt is the twist that points the work somewhere new: discover, experiment, then act with their school. Up to three prompts travel with the icon they draw, on this board and on the map. Two students can share a prompt. The icons tell them apart.</p>
+      <p class="intro" id="promptWhy">A prompt is a place to start, not a plan for what to make. A technique to try, a theme to interpret, and a twist when the first idea is too obvious. Laser cutting + protection. What does protection make them think about? What could they try with the cutter? The experiment stays small and playful, so there is time to try again. What they discover can later feed a project they make with others. The prompt also travels with the icon they draw. No names. Two students can share one. The icons tell them apart.</p>
       <p class="hint">Want to use Rando Calrissian, or your own?</p>
       <div class="row" role="group" aria-label="How to set prompts">
         <button type="button" class="tool" id="promptRando" aria-pressed="false">Rando Calrissian</button>
         <button type="button" class="tool" id="promptOwn" aria-pressed="false">Your own</button>
+        <a class="tool" href="https://amconcept.github.io/promptMe/index.html" target="_blank" rel="noopener">Open Rando Calrissian</a>
+        <button type="button" class="tool" id="randoAboutBtn" aria-expanded="false">What is Rando Calrissian?</button>
       </div>
+      <p class="intro" id="randoAbout" hidden style="margin-top:1rem">Rando Calrissian is a prompting tool for humans. You set the lists. It deals a different start to each student, and you save a class report. Bring that report back here. Names stay on this computer. Only the prompts are added. Or skip it, and type your own.</p>
 
       <div id="promptRandoBox" hidden>
         <h3>From a Rando Calrissian report</h3>
@@ -2238,6 +2242,11 @@ function choosePromptSource(which) {
 }
 $('promptRando').addEventListener('click', () => choosePromptSource('rando'));
 $('promptOwn').addEventListener('click', () => choosePromptSource('own'));
+$('randoAboutBtn').addEventListener('click', () => {
+  const open = $('randoAbout').hidden;
+  $('randoAbout').hidden = !open;
+  $('randoAboutBtn').setAttribute('aria-expanded', String(open));
+});
 function paintPreviewBoard() {
   if (!promptPreview || !cfg) return;
   renderBoard(teacherRows.map((r, i) => ({
