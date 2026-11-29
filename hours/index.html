@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- A tool shared by link, not a page of the site. Kept out of search results. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Registering Hours · SOD+A Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- VT323 is the site's pixel face (the Rando Calrissian prompt words). It suits a pixel icon maker. -->
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------------
+   LOOK
+   Same tokens as sodachallenge.org: seafoam wash, ink, monospace body,
+   VT323 for display, pale tints for blocks (from brief.css "At a glance"),
+   pill buttons with a 1px ink edge (from site-actions.css .site-btn).
+   ------------------------------------------------------------------ */
+:root {
+  --ink: #0e0d0c;
+  --cream: #f7f2ea;
+  --wash: #dfe9e6;
+  --line: rgb(14 13 12 / 14%);
+  --mint: #d7f3e4;
+  --lavender: #efe8f8;
+  --butter: #f8f0c8;
+  --sky: #dceef8;
+  --peach: #f0c4a6;
+  --pixel: "VT323", ui-monospace, monospace;
+  --me: none; /* the student's icon, as an image. Every picked time slot shows it. */
+}
+* , *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--wash); color: var(--ink); }
+body {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+.page { max-width: 940px; padding: 8vh 6vw 16vh; }
+
+.kicker {
+  font-size: 11px; letter-spacing: .26em; text-transform: uppercase;
+  opacity: .7; margin: 0 0 1rem;
+}
+h1 {
+  font-family: var(--pixel); font-weight: 400;
+  font-size: clamp(2.8rem, 8vw, 4.6rem); line-height: .92;
+  letter-spacing: .01em; margin: 0 0 1.1rem;
+}
+.intro { font-size: 15px; line-height: 1.75; opacity: .86; max-width: 38em; margin: 0; }
+.intro strong { font-weight: 700; color: var(--ink); opacity: 1; }
+.intro .linkish { font-size: inherit; }
+
+/* Steps: numbered so a beginner always knows where they are. */
+.step { margin-top: 3.4rem; }
+.step-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: .4rem; }
+.step-num { font-family: var(--pixel); font-size: 30px; line-height: 1; }
+.step h2 {
+  font-size: 12px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0;
+}
+.hint { font-size: 13px; line-height: 1.6; opacity: .72; margin: .2rem 0 1.1rem; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--ink); color: var(--ink);
+  font-size: 12px; letter-spacing: .26em; text-transform: uppercase;
+  padding: 14px 28px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover, .btn:focus-visible { outline: none; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.btn.fill { background: var(--ink); color: var(--cream); }
+.btn.fill:hover, .btn.fill:focus-visible { background: color-mix(in srgb, var(--ink) 86%, white); }
+.btn:disabled { opacity: .55; cursor: wait; }
+
+.tool {
+  background: transparent; border: 1px solid var(--ink); border-radius: 999px;
+  font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  padding: 9px 14px; cursor: pointer;
+}
+.tool:hover, .tool:focus-visible { outline: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+
+.linkish {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; font-size: 13px;
+}
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* 01 Prompts. Picked from the school's lists, never typed. With the icon,
+   it is what a student is known by: here, on Miro and on the SOD+A map,
+   so nothing personal can be typed in. */
+.my-prompts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: .4rem 0 0; }
+.my-prompts .pr { background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.prompt-plus { font-family: var(--pixel); font-size: 34px; line-height: 1; opacity: .55; }
+/* Icon studio, under Design an icon. */
+.studio {
+  display: grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 26px 30px;
+  margin-top: 1.8rem;
+  background: var(--lavender); padding: 22px; border-radius: 4px; align-items: start;
+}
+#pix {
+  display: block; width: 100%; aspect-ratio: 1 / 1;
+  background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--line);
+  touch-action: none; /* finger drags draw instead of scrolling the page */
+  cursor: crosshair; user-select: none; -webkit-user-select: none;
+}
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.palette { display: grid; grid-template-columns: repeat(5, 34px); gap: 9px; }
+.swatch {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid var(--line);
+}
+.swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Badge: the icon at real size beside the name. Pixel art reads differently small, so students see both. */
+.badge {
+  display: inline-flex; align-items: center; gap: 12px; align-self: flex-start;
+  background: #fff; border-radius: 999px; padding: 7px 22px 7px 7px;
+  box-shadow: 0 0 0 1px var(--line); max-width: 100%;
+}
+.badge .ico { width: 48px; height: 48px; flex: none; }
+.badge .bname { font-family: var(--pixel); font-size: 24px; line-height: 1.05; } /* the prompt, which can wrap */
+.badge .bname.empty { opacity: .35; }
+.ico { image-rendering: pixelated; image-rendering: crisp-edges; display: block; border-radius: 3px; }
+.ico.blank { background: repeating-linear-gradient(45deg, #f3f1ee 0 4px, #fff 4px 8px); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* 03 Times */
+.weeks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.week { background: var(--sky); padding: 16px 16px 12px; border-radius: 4px; min-width: 0; }
+.week-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; min-height: 34px; }
+.week-title { font-family: var(--pixel); font-size: 30px; line-height: 1; }
+.week table { width: 100%; border-collapse: separate; border-spacing: 5px; table-layout: fixed; }
+.week th {
+  font-weight: 400; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; opacity: .75;
+  padding: 0 0 2px;
+}
+.week th.slot {
+  width: 27%; text-align: left; text-transform: none; letter-spacing: .02em;
+  font-size: 12px; line-height: 1.25; opacity: .9; padding-right: 4px;
+}
+.slot-time { display: block; font-size: 10px; letter-spacing: .02em; opacity: .62; margin-top: 2px; }
+.cell {
+  display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; cursor: pointer;
+  background: #fff center / 68% no-repeat; border: 1px solid var(--line); border-radius: 4px;
+  image-rendering: pixelated; position: relative;
+}
+.cell:hover { border-color: rgb(14 13 12 / 45%); }
+.cell[aria-pressed="true"] {
+  background-color: var(--mint); background-image: var(--me);
+  border: 1.5px solid var(--ink);
+}
+/* No icon yet: a picked slot shows an ink square instead. */
+.no-icon .cell[aria-pressed="true"]::after, .no-icon .mini-cell.on::after {
+  content: ""; position: absolute; inset: 32%; background: var(--ink); border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell[aria-pressed="true"] { animation: pop .18s ease-out; }
+  @keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+}
+
+/* Lab hours. The payoff for every tap: what the schedule adds up to
+   before each due date, so the project reads as time it needs. */
+.hours { margin-top: 18px; background: var(--mint); padding: 16px 20px 16px; border-radius: 4px; }
+.hours-line { margin: 0; font-size: 15px; line-height: 1.7; max-width: 42em; } /* the estimate sentences */
+/* One tile per phase, side by side: the number first, then what it is
+   for, then when it is due, so each reads top to bottom at a glance. */
+.hours-label { margin: 0 0 10px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
+.hours-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.hours-tile { background: #fff; border-radius: 4px; padding: 12px 14px 12px; display: flex; flex-direction: column; gap: 3px; }
+/* The hours stand alone above an ink rule; the words sit below it, so the
+   number and the message never run together. */
+.hours-num {
+  font-family: var(--pixel); font-size: 56px; line-height: .8;
+  padding-bottom: 10px; margin-bottom: 7px; border-bottom: 1.5px solid var(--ink);
+}
+.hours-num small { font-size: 30px; margin-left: 8px; } /* "hours" is part of the headline */
+.hours-for { font-size: 13px; line-height: 1.35; }
+.hours-for span { white-space: nowrap; } /* "Phase 1 - Discovery" never splits at the dash */
+@media (max-width: 420px) { .hours-for { font-size: 11.5px; } .hours-tile { padding: 11px 10px; } .hours { padding: 14px 12px; } .hours-num { font-size: 46px; } .hours-num small { font-size: 20px; margin-left: 5px; } }
+.hours-due { font-size: 12px; opacity: .65; }
+.hours-done { align-self: flex-start; margin-top: 8px; background: var(--butter); border-radius: 999px; padding: 4px 10px; font-size: 12px; line-height: 1.4; }
+.saved-card .hours { margin-top: 0; background: #fff; }
+.saved-card .hours-tile { background: var(--mint); }
+@media (prefers-reduced-motion: no-preference) {
+  .hours-num.bump { animation: bump .22s ease-out; transform-origin: left bottom; }
+  @keyframes bump { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+}
+
+.sat {
+  display: flex; align-items: center; gap: 14px; margin-top: 18px; cursor: pointer;
+  background: var(--butter); padding: 16px 20px; border-radius: 4px; font-size: 15px; line-height: 1.4;
+}
+.sat input {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  width: 26px; height: 26px; background: #fff; border: 1.5px solid var(--ink); border-radius: 3px;
+  display: grid; place-items: center;
+}
+.sat input:checked { background: var(--ink); }
+.sat input:checked::after {
+  content: ""; width: 7px; height: 13px; margin-top: -3px;
+  border: solid var(--cream); border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+
+.actions { margin-top: 2.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.error { margin: 0; font-size: 14px; min-height: 1.2em; }
+
+/* Saved card. Built to screenshot well. */
+.saved { margin-top: 1rem; }
+.saved-card { background: var(--lavender); border-radius: 4px; padding: 26px; display: flex; flex-direction: column; gap: 18px; max-width: 640px; }
+.saved-card .badge .ico { width: 64px; height: 64px; }
+.saved-card .badge .bname { font-size: 30px; }
+.saved-title { font-family: var(--pixel); font-weight: 400; font-size: 38px; line-height: 1; margin: 0; }
+.mini-weeks { display: flex; flex-wrap: wrap; gap: 22px; }
+.mini-week .mw-title { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .75; margin-bottom: 6px; }
+.mini-grid { display: grid; gap: 4px; align-items: center; } /* columns set in script, one per day */
+.mini-slot { font-size: 11px; line-height: 1.2; padding-right: 8px; opacity: .85; white-space: nowrap; }
+.mini-slot .slot-time { font-size: 9px; margin-top: 1px; }
+.mini-day { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; text-align: center; opacity: .65; }
+.mini-cell {
+  width: 26px; height: 26px; background: #fff center / 72% no-repeat; border-radius: 3px; position: relative;
+  box-shadow: inset 0 0 0 1px var(--line); image-rendering: pixelated;
+}
+.mini-cell.on { background-color: var(--mint); background-image: var(--me); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.chip-check { align-self: flex-start; background: var(--butter); padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+.note { font-size: 13px; opacity: .72; margin: 0; }
+.intro em { font-style: italic; }
+.part + .part { margin-top: 4.6rem; }
+.saved-card .btn { align-self: flex-start; }
+.saved-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+/* Download my icon, on the saved card. */
+.take { border-top: 1px solid var(--line); padding-top: 18px; }
+.take h3 { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .3rem; }
+.take .hint { margin-bottom: .8rem; }
+
+/* Preview ribbon: the ?demo page, which has sample times and saves nothing. */
+.preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  background: var(--peach); padding: 10px 16px; border-radius: 4px; margin-bottom: 2.4rem; font-size: 13px;
+}
+
+/* Team board (teacher view, opened with ?key=) */
+.board { margin-bottom: 2rem; }
+.board h1 { margin-bottom: .6rem; }
+.board-weeks .week { background: var(--lavender); }
+.board-weeks .week th.slot { width: 24%; }
+.bcell {
+  min-height: 62px; background: #fff; border-radius: 4px; padding: 4px 4px 16px; position: relative;
+  display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.bcell .ico { width: 18px; height: 18px; }
+.bcount { position: absolute; right: 5px; bottom: 1px; font-family: var(--pixel); font-size: 17px; opacity: .55; }
+.focusing .bcell .ico:not(.hl) { opacity: .15; }
+.focusing .bcell.hl { box-shadow: inset 0 0 0 2px var(--ink); }
+.roster-block { margin-top: 1.8rem; }
+.roster-block h3 { font-size: 12px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .7rem; }
+.roster { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 0; cursor: pointer;
+  border-radius: 999px; padding: 4px 14px 4px 4px; box-shadow: 0 0 0 1px var(--line);
+}
+.chip .ico { width: 26px; height: 26px; flex: none; }
+.chip span.cn { font-family: var(--pixel); font-size: 19px; line-height: 1; max-width: 15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+.board-tools { margin-top: 1.8rem; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+
+/* Facilitator setup (the page with no link). The privacy statement sits
+   above the one step, so it is read before anything is connected. */
+.privacy { margin-top: 2.4rem; background: var(--sky); border-radius: 4px; padding: 18px 22px; max-width: 46em; }
+.privacy h3 { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .5rem; }
+.privacy p { margin: 0; font-size: 14px; line-height: 1.7; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.text-input {
+  font: inherit; font-size: 14px; color: var(--ink); background: #fff;
+  border: 1px solid rgb(14 13 12 / 28%); border-radius: 2px; padding: 11px 12px; min-width: 0;
+}
+.text-input:focus-visible { outline: none; border-color: var(--ink); }
+.text-input.wide { flex: 1 1 22em; }
+.status { font-size: 14px; line-height: 1.6; margin: .9rem 0 0; }
+.panel { background: var(--mint); border-radius: 4px; padding: 20px 22px; margin-top: 1.2rem; display: flex; flex-direction: column; gap: 18px; }
+.panel h3 { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .5rem; }
+.linkbox {
+  display: block; font-size: 13px; background: #fff; padding: 10px 12px; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--line); word-break: break-all; text-decoration: none; flex: 1 1 18em;
+}
+.slot-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot-pill { background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12px; box-shadow: 0 0 0 1px var(--line); }
+.slot-pill .slot-time { display: inline; margin-left: 6px; }
+a.btn { text-decoration: none; }
+a.linkish, a.linkbox, a.tool { color: inherit; }
+a.tool { text-decoration: none; display: inline-flex; align-items: center; }
+.center-msg { padding-top: 8vh; }
+
+/* The estimate. Asked before the schedule, so the guess comes first and
+   the hours the schedule gives can be set against it. */
+.est-block { margin: .2rem 0 1.4rem; }
+.est-block .hint { font-size: 15px; line-height: 1.7; opacity: .86; max-width: 40em; }
+.est-title { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .3rem; }
+.est-row { display: flex; align-items: baseline; gap: 12px; }
+.est-input {
+  font-family: var(--pixel); font-size: 40px; line-height: 1; width: 3.4em; padding: 6px 12px 4px;
+  background: #fff; color: var(--ink); border: 1px solid rgb(14 13 12 / 28%); border-radius: 2px;
+}
+.est-input:focus-visible { outline: none; border-color: var(--ink); }
+.est-unit { font-size: 14px; opacity: .75; }
+
+/* Codes. Six letters and numbers, shown as K7P-2QX. Typed in caps so
+   what students type looks like what is printed on their card. */
+.code-input { font-family: var(--pixel); font-size: 26px; line-height: 1; letter-spacing: .12em; text-transform: uppercase; width: 8em; padding: 8px 12px 6px; }
+/* The code gate: the first thing a student sees on a device that doesn't
+   know them yet. One box, one button. */
+.gate-row { margin-top: 1.6rem; }
+/* QR code or barcode, chosen on the team board before printing. */
+.seg { display: inline-flex; gap: 0; }
+.seg .tool { border-radius: 0; }
+.seg .tool:first-child { border-radius: 999px 0 0 999px; }
+.seg .tool:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+.seg .tool[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.my-code { display: flex; flex-direction: column; gap: 4px; background: #fff; border-radius: 4px; padding: 14px 18px; align-self: flex-start; }
+.my-code-label { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .75; }
+.my-code-value { font-family: var(--pixel); font-size: 54px; line-height: .9; letter-spacing: .08em; }
+.my-code .hint { font-size: 12px; margin: 0; max-width: 24em; }
+.ci-code { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.ci-code .hint { margin: 0 0 .7rem; }
+.chip .cc { font-size: 11px; letter-spacing: .08em; opacity: .6; } /* the code, on the teacher's board only */
+
+/* Check-in cards, printed from the teacher's board. Bank-card size, cut
+   lines from the card edges. On screen this stays hidden; when printing,
+   it is the only thing on the page. */
+#printArea { display: none; }
+@media print {
+  @page { margin: 10mm; }
+  html, body { background: #fff; }
+  body.printing .page > :not(#printArea) { display: none !important; }
+  body.printing #printArea { display: grid !important; grid-template-columns: repeat(2, 85.6mm); gap: 6mm; }
+  .card {
+    width: 85.6mm; height: 54mm; border: .3mm dashed #999; border-radius: 3mm; padding: 4mm 4.5mm;
+    display: grid; grid-template-columns: 1fr 28mm; grid-template-rows: 1fr auto; gap: 1mm 3mm;
+    break-inside: avoid; page-break-inside: avoid; font-family: ui-monospace, Menlo, monospace; color: #000;
+  }
+  .card .card-ico { width: 30mm; height: 30mm; image-rendering: pixelated; align-self: center; }
+  .card .card-qr { width: 28mm; height: 28mm; image-rendering: pixelated; align-self: center; }
+  .card.bar { grid-template-columns: 1fr 24mm; grid-template-rows: 1fr 12mm auto; }
+  .card.bar .card-ico { width: 24mm; height: 24mm; }
+  .card .card-bar { grid-column: 1 / -1; width: 100%; height: 12mm; image-rendering: pixelated; }
+  .card .card-code { font-family: var(--pixel); font-size: 22pt; line-height: 1; letter-spacing: .06em; }
+  .card .card-prompt { font-size: 7pt; line-height: 1.3; }
+  .card .card-foot { grid-column: 1 / -1; font-size: 6.5pt; opacity: .7; }
+}
+
+/* On your phone: a QR that opens the student's own page on their phone. */
+/* 176px leaves about 3 screen pixels a module, enough for a phone camera
+   to read it off a lab monitor. */
+.phone { display: grid; grid-template-columns: 176px 1fr; gap: 18px; align-items: center; }
+.qr { width: 176px; height: 176px; image-rendering: pixelated; display: block; background: #fff; border-radius: 4px; }
+@media (max-width: 520px) { .phone { grid-template-columns: 1fr; } }
+.phone .hint { margin-top: 0; }
+
+/* Register hours. Big targets: it is used standing at a door, on a
+   phone or a tablet, often in a hurry. */
+.ci-roster .chip { padding: 6px 20px 6px 6px; }
+.ci-roster .chip .ico { width: 44px; height: 44px; }
+.ci-roster .chip span.cn { font-size: 22px; }
+.chip.here { background: var(--mint); }
+.ci-q { font-size: 12px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 2.2rem 0 .8rem; }
+.ci-slots { display: flex; flex-wrap: wrap; gap: 10px; }
+.ci-slot {
+  border: 1px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px;
+  padding: 13px 20px; font: inherit; font-size: 15px; cursor: pointer; text-align: left;
+}
+.ci-slot .slot-time { display: inline; margin-left: 8px; }
+.ci-slot[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+#ciDone .badge .ico { width: 64px; height: 64px; }
+#ciDone .badge .bname { font-size: 40px; }
+#ciDone .saved-title { margin: 1.4rem 0 .8rem; font-size: clamp(2.4rem, 7vw, 3.6rem); }
+
+@media (max-width: 760px) {
+  .weeks { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .page { padding: 6vh 5vw 14vh; }
+  .studio { grid-template-columns: 1fr; padding: 16px; }
+  #pix { max-width: 340px; }
+  .palette { grid-template-columns: repeat(8, 32px); gap: 8px; }
+  .swatch { width: 32px; height: 32px; }
+  .btn { font-size: 11px; letter-spacing: .18em; padding: 13px 22px; }
+  .saved-card { padding: 20px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <div class="preview" id="previewBar" hidden>
+    <span>Preview with sample times. Nothing is saved.</span>
+    <button type="button" class="linkish" id="demoBoardBtn">See the team board</button>
+  </div>
+
+  <!-- ============================================================
+       NO LINK. What Registering Hours is, and the privacy statement.
+       Facilitators get their links by email from SOD+A, and at the top
+       of their sheet's Settings tab, so there is nothing to set up here.
+       ============================================================ -->
+  <section id="setup" hidden>
+    <header>
+      <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Registering hours</p>
+      <h1>Registering hours</h1>
+      <p class="intro">Students log the hours they spend on the SOD+A Challenge in creative spaces. Each has a code, an icon they draw and the prompts their teacher gave them. The hours they register light up the SOD+A map.</p>
+      <p class="intro" style="margin-top:1rem">Students: open the link your teacher gave you. Facilitators: your links are in the email from SOD+A, and at the top of your sheet's Settings tab.</p>
+      <p class="intro" style="margin-top:1rem"><a class="linkish" href="?demo">See what students see</a></p>
+    </header>
+    <div class="privacy">
+      <h3>Privacy</h3>
+      <p>Registering Hours connects SOD+A schools and creative spaces so the network feels alive. It uses no student names or personal information. Students are known only by an icon they draw and the prompts their teacher gives them. Everything is kept in the Google Sheet set up for each school. The SOD+A map shows only the icons and prompts of students who registered hours today, and only if their school chooses to share.</p>
+    </div>
+  </section>
+
+  <!-- Loading and broken-link states for the student and board links. -->
+  <section id="loading" class="center-msg" hidden>
+    <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Registering hours</p>
+    <p class="hint">Loading</p>
+  </section>
+  <section id="broken" class="center-msg" hidden>
+    <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Registering hours</p>
+    <h1 id="brokenTitle">This link isn't working</h1>
+    <p class="intro" id="brokenText">Ask your facilitator to check their Registering Hours sheet.</p>
+  </section>
+
+  <!-- ============================================================
+       YOUR CODE. A device that doesn't know the student asks for their
+       code, typed or scanned from their keytag or card. Their facilitator
+       made their row; the code finds it.
+       ============================================================ -->
+  <section id="gate" hidden aria-labelledby="gateTitle">
+    <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Registering hours</p>
+    <h1 id="gateTitle">Your code</h1>
+    <p class="intro">Type the code on your keytag or card, or scan it.</p>
+    <div class="row gate-row">
+      <input id="gateCode" class="text-input code-input" placeholder="K7P-2QX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your code">
+      <button type="button" class="btn fill" id="gateGo">Load my settings</button>
+    </div>
+    <p class="error" id="gateError" role="alert"></p>
+    <p class="note" style="margin-top:1.4rem">No names or personal information. Just your icon and your prompts.</p>
+  </section>
+
+  <!-- ============================================================
+       TEAM BOARD. Link code plus the teacher key from that sheet.
+       ============================================================ -->
+  <section class="board" id="board" hidden aria-labelledby="boardTitle">
+    <p class="kicker" id="boardKicker">Team board</p>
+    <h1 id="boardTitle">Who's in when</h1>
+    <p class="hint" id="boardMeta"></p>
+    <div class="row" id="keyForm" hidden style="margin-top:1rem">
+      <input id="teamKey" class="text-input" type="text" placeholder="Teacher key" autocomplete="off" spellcheck="false" aria-label="Teacher key">
+      <button type="button" class="btn fill" id="teamKeyGo">Open</button>
+    </div>
+    <!-- The teacher's tools. Codes come from the sheet: add a student's row
+         with their prompts, refresh, and their code is here to print. -->
+    <div class="panel" id="teamTools" hidden>
+      <div>
+        <h3>Student link</h3>
+        <p class="hint">Give it to students: for their icon, times and hours.</p>
+        <div class="row">
+          <a class="linkbox" id="studentLink" target="_blank" rel="noopener"></a>
+          <button type="button" class="tool" data-copy-from="studentLink">Copy</button>
+        </div>
+      </div>
+      <div>
+        <h3>Print</h3>
+        <p class="hint">Cards and keytags carry each student's code as a QR code or a barcode. Either scans; a 1D scanner reads barcodes only.</p>
+        <div class="row">
+          <span class="seg" role="group" aria-label="Code on cards and keytags">
+            <button type="button" class="tool" data-codetype="qr" aria-pressed="true">QR code</button>
+            <button type="button" class="tool" data-codetype="bar" aria-pressed="false">Barcode</button>
+          </span>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="tool" id="printCardsBtn">Print code cards</button>
+          <button type="button" class="tool" id="tagsBtn">Laser keytags · SVG</button>
+        </div>
+      </div>
+      <div>
+        <h3>Registering hours</h3>
+        <p class="hint">Only in your creative space, or by you. Tablet mode opens on this device, unlocked with your key: on the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
+        <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Tablet mode</a></div>
+      </div>
+    </div>
+    <div class="weeks board-weeks" id="boardWeeks"></div>
+    <div class="roster-block" id="todayBlock" hidden>
+      <h3>Here today</h3>
+      <div class="roster" id="todayRoster"></div>
+    </div>
+    <div class="roster-block" id="boardCheckBlock" hidden>
+      <h3 id="boardCheckTitle"></h3>
+      <div class="roster" id="boardCheck"></div>
+    </div>
+    <div class="roster-block">
+      <h3>Everyone</h3>
+      <p class="hint">Tap someone to see their times.</p>
+      <div class="roster" id="roster"></div>
+    </div>
+    <div class="board-tools">
+      <button type="button" class="btn" id="refreshBtn">Refresh</button>
+      <a class="linkish" id="toStudent" href="#" hidden>Open the student page</a>
+    </div>
+  </section>
+
+  <!-- Code cards, laid out for printing from the team board. Only
+       this shows when printing. -->
+  <section id="printArea" aria-hidden="true"></section>
+
+  <!-- ============================================================
+       REGISTER HOURS. Tablet mode, unlocked with the teacher key: the
+       lab tablet, or the teacher's own device. Students tap their icon,
+       type their code or scan their keytag.
+       ============================================================ -->
+  <section id="checkin" hidden aria-labelledby="ciTitle">
+    <p class="kicker" id="ciKicker"></p>
+    <h1 id="ciTitle">Register your hours</h1>
+    <!-- Tablet mode opens with the teacher key, once per device. -->
+    <div id="ciKeyRow" hidden>
+      <p class="intro">Tablet mode opens with the Teacher key from the Settings tab. This device remembers it.</p>
+      <div class="row" style="margin-top:1rem">
+        <input id="ciKey" class="text-input" type="text" placeholder="Teacher key" autocomplete="off" spellcheck="false" aria-label="Teacher key">
+        <button type="button" class="btn fill" id="ciKeyGo">Open</button>
+      </div>
+      <p class="error" id="ciKeyError" role="alert"></p>
+    </div>
+    <div id="ciPick" hidden>
+      <p class="intro">Tap your icon.</p>
+      <div class="roster ci-roster" id="ciRoster" style="margin-top:1.4rem"></div>
+    </div>
+    <div id="ciTimes" hidden>
+      <div class="badge"><img class="ico" id="ciIco" alt="" width="48" height="48"><span class="bname" id="ciName"></span></div>
+      <h2 class="ci-q">Which times are you here for?</h2>
+      <div class="ci-slots" id="ciSlots"></div>
+      <div class="actions">
+        <button type="button" class="btn fill" id="ciBtn">Register</button>
+        <button type="button" class="linkish" id="ciNotMe">Not you?</button>
+      </div>
+      <p class="error" id="ciError" role="alert"></p>
+    </div>
+    <div id="ciDone" hidden aria-live="polite">
+      <div class="badge"><img class="ico" id="ciDoneIco" alt="" width="64" height="64"><span class="bname" id="ciDoneName"></span></div>
+      <h2 class="saved-title" id="ciDoneTitle"></h2>
+      <p class="intro" id="ciDoneText"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="ciNext" hidden>Next</button>
+      </div>
+    </div>
+    <p class="intro" id="ciMsg" hidden></p>
+    <div class="ci-code" id="ciCodeRow" hidden>
+      <p class="hint" id="ciCodeHint">Or type your code.</p>
+      <div class="row">
+        <input id="ciCode" class="text-input code-input" placeholder="K7P-2QX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Your code">
+        <button type="button" class="btn fill" id="ciCodeGo">Register</button>
+      </div>
+      <p class="error" id="ciCodeError" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STUDENT FORM. Built from the facilitator's Settings tab.
+       ============================================================ -->
+  <section id="form" hidden>
+    <p class="kicker" id="formKicker"></p>
+
+    <section class="part" aria-labelledby="sIcon">
+      <h1 id="sIcon">Design an icon.</h1>
+      <p class="intro">We are challenging you to push your ideas, share knowledge, and contribute to meaningful improvement in your community or school. You are not alone. Students miles away are doing the same thing.</p>
+      <p class="intro" style="margin-top:.8rem">Create an icon that represents who you are. <em>There is no personal information being shared. Just an icon you design and your prompts.</em> Watch the interactive map come alive as students login to their creative spaces to work on their projects.</p>
+      <p class="intro" id="seeBoardWrap" style="margin-top:.8rem" hidden>Curious about who else is in their creative space? <button type="button" class="linkish" data-see-board>Click here</button></p>
+
+      <div class="step">
+        <div class="step-head"><h2 id="s1">Your prompts</h2></div>
+        <p class="hint">From your teacher or facilitator.</p>
+        <p class="my-prompts" id="myPrompts"></p>
+      </div>
+
+      <div class="studio">
+        <canvas id="pix" role="img" aria-label="Pixel grid. Click or drag to draw."></canvas>
+        <div class="side">
+          <div class="palette" id="palette" role="group" aria-label="Colours"></div>
+          <div class="tools" role="group" aria-label="Tools">
+            <button type="button" class="tool" data-tool="draw" aria-pressed="true">Draw</button>
+            <button type="button" class="tool" data-tool="erase" aria-pressed="false">Erase</button>
+            <button type="button" class="tool" data-tool="fill" aria-pressed="false">Fill</button>
+            <button type="button" class="tool" id="mirrorBtn" aria-pressed="false">Mirror</button>
+          </div>
+          <div class="tools">
+            <button type="button" class="tool" id="undoBtn">Undo</button>
+            <button type="button" class="tool" id="clearBtn">Clear</button>
+            <button type="button" class="tool" id="startBtn">Start me off</button>
+          </div>
+          <div class="badge" aria-hidden="true">
+            <img class="ico" id="badgeIco" alt="" width="48" height="48">
+            <span class="bname" id="badgeName"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="sSched">
+      <h1 id="sSched">Design your schedule.</h1>
+      <p class="intro"><strong>Pick the times you can commit to working in the lab, makerspace, or studio.</strong> Making takes time and that's a good thing! We question, we play, we test, we get more and more excited by learning. The SOD+A Challenge wants to show you how much fun it can be to spend time in these spaces with friends.</p>
+      <p class="hint" style="margin-top:1.1rem">Carve out the time you need to make your projects. Tap each box to insert your icon. Stick to it.</p>
+      <div class="est-block" id="estimateStep" hidden>
+        <p class="hint" id="s4hint">How many hours do you think you need to work on your creative experiments and projects for SOD+A Challenge?</p>
+        <div class="est-row">
+          <input id="estimate" class="est-input" type="number" min="0.5" max="500" step="0.5" inputmode="decimal" aria-labelledby="s4hint">
+          <span class="est-unit">hours</span>
+        </div>
+      </div>
+      <div class="weeks" id="weeks"></div>
+      <div class="hours" id="hours" hidden aria-live="polite"></div>
+      <div class="hours" id="compare" hidden aria-live="polite"></div>
+      <label class="sat" id="checkWrap"><input type="checkbox" id="check"><span id="checkText"></span></label>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn fill" id="saveBtn">Save my times</button>
+      <p class="error" id="error" role="alert"></p>
+    </div>
+    <p class="note" id="formNote" style="margin-top:1rem" hidden>Your answers go to your facilitator's Google Sheet.</p>
+  </section>
+
+  <!-- SAVED -->
+  <section class="saved" id="saved" hidden aria-live="polite">
+    <p class="kicker" id="savedKicker"></p>
+    <div class="saved-card">
+      <div class="badge">
+        <img class="ico" id="savedIco" alt="" width="64" height="64">
+        <span class="bname" id="savedName"></span>
+      </div>
+      <h2 class="saved-title" id="savedTitle">Saved. See you in your creative space.</h2>
+      <div class="my-code" id="myCodeBlock" hidden>
+        <span class="my-code-label">Your code</span>
+        <span class="my-code-value" id="myCode"></span>
+        <span class="hint">To load your settings on any computer, and to register your hours in your creative space.</span>
+      </div>
+      <div class="mini-weeks" id="savedWeeks"></div>
+      <div class="hours" id="savedHours" hidden></div>
+      <div class="hours" id="savedCompare" hidden></div>
+      <span class="chip-check" id="savedCheck" hidden></span>
+      <p class="note" id="savedPreview" hidden>Preview only. Nothing was sent.</p>
+      <div class="take" id="phoneBlock" hidden>
+        <h3>On your phone</h3>
+        <div class="phone">
+          <canvas class="qr" id="phoneQr" role="img" aria-label="QR code that opens your hours on your phone"></canvas>
+          <p class="hint">Scan it to see your hours and change your times on your phone.</p>
+        </div>
+      </div>
+      <div class="take" id="take" hidden>
+        <button type="button" class="tool" id="pngBtn">Download my icon</button>
+        <span class="hint" style="margin-left:10px">For your Miro zone.</span>
+      </div>
+      <div class="saved-actions">
+        <button type="button" class="btn" id="editBtn">Change my icon or times</button>
+        <button type="button" class="btn" id="seeBoardBtn" data-see-board hidden>See who's in when</button>
+      </div>
+      <p style="margin-top:1rem"><button type="button" class="linkish" id="notMeBtn">Not you?</button></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- The palette and icon drawing, shared with the SOD+A map. -->
+<script src="../shared/icons.js"></script>
+<!-- QR codes, barcodes and pixel letters for the phone QR, code cards and keytags. -->
+<script src="../shared/codes.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ==================================================================
+   SETTINGS FOR THIS PAGE. Everything about a school (its times, days,
+   weeks, checkbox question) lives in that school's own Google Sheet,
+   not here.
+   ================================================================== */
+const PAGE = {
+  // SOD+A's one Registering Hours script, for every school. Deploy it once
+  // (see apps-script/hours/SETUP.md) and paste its Web app URL here and in
+  // live/index.html. Schools never touch it: they get a sheet by email.
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwAWQrKgwFZg5qmceNz-2kUF--JoXi1rd-tOlQxoh-nx8pk2THajCE1kKKr_xmenQOz/exec',
+
+
+  // Sizes for Download my icon, and for the laser tags on the teacher's board.
+  TAG: {
+    // Laser keytag, in millimetres: the icon, the code as a QR code or a
+    // barcode, and the code in pixel letters to type when there's no
+    // scanner. Change these to fit the material and the rings in your lab.
+    // Engrave on material that goes dark where it is engraved (wood,
+    // two-tone acrylic with a dark core), so the code reads dark on light
+    // the way scanners expect. Cut one test tag and scan it first.
+    pixelMm: 2.4,         // one icon pixel. 13 pixels = 31 mm across
+    qrModuleMm: 1.2,      // one QR square. About 1 mm is the smallest that engraves and scans reliably
+    barModuleMm: 0.3,     // the narrowest barcode bar. 0.3 makes the barcode 44 mm wide
+    barHeightMm: 10,
+    letterMm: 0.6,        // one square of the pixel letters. 7 squares = 4 mm tall
+    marginMm: 3,          // from the edge of the tag to the drawing, and between parts
+    holeMm: 5,            // hole for a key ring. 0 for no hole
+    cornerMm: 3,          // rounded corners
+    cutColor: '#ff0000',  // red hairline = cut line, the usual laser convention
+    cutWidthMm: 0.025,    // about 0.001 inch, thin enough for most laser drivers to read as a cut
+    // The team board puts every keytag in one file, this many across.
+    // Fewer for a small laser bed.
+    perRow: 5,
+    gapMm: 4,             // between keytags
+    // Miro badge, in screen pixels per icon pixel. 32 makes an icon 384
+    // pixels across, with the prompt under it.
+    pngScale: 32,
+  },
+};
+
+// The ?demo page uses these, so anyone can try the student side first.
+// A local date as yyyy-mm-dd, some days from today.
+function isoDay(plusDays) {
+  const d = new Date();
+  d.setDate(d.getDate() + plusDays);
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+const DEMO_CONFIG = {
+  group: 'Sample group',
+  weeks: 2,
+  days: [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri']],
+  // id, label, time, minutes, start (minutes after midnight, -1 if unknown)
+  slots: [['a', 'Before school', '8:00 to 8:30', 30, 480], ['b', 'Lunch', '12:00 to 12:45', 45, 720], ['c', 'After school', '3 to 4pm', 60, 900], ['d', 'After school', '4 to 5pm', 60, 960]],
+  checkbox: 'I would love to come in on some Saturdays',
+  studentBoard: true,
+  // Due dates counted from today, so the demo always has hours to show.
+  phases: [{ due: isoDay(11 * 7), lost: 10 }, { due: isoDay(22 * 7), lost: 5 }],
+};
+// Sample prompts for the preview and its sample board, from the 2026-27
+// working doc. A real student's prompts come from their teacher's sheet.
+const DEMO_PROMPTS = {
+  techniques: ['CAD', 'laser cutting', '3D printing', 'sewing', 'electronics', 'coding', 'animation'],
+  themes: ['protection', 'identity', 'movement', 'memory', 'play', 'balance', 'belonging'],
+  twists: ['soft', 'invisible', 'modular', 'fragile', 'translucent'],
+};
+
+// The grid and the palette live in ../shared/icons.js, with the map.
+const { G, PALETTE } = window.SODA_ICONS;
+const $ = (id) => document.getElementById(id);
+const show = (...ids) => ids.forEach((id) => { $(id).hidden = false; });
+const hide = (...ids) => ids.forEach((id) => { $(id).hidden = true; });
+
+// QR codes, barcodes and pixel letters live in ../shared/codes.js.
+const { QR, BAR, FONT } = window.SODA_CODES;
+
+/* ------------------------------------------------------------------
+   Talking to a school's sheet.
+   Every school talks to the same script, SOD+A's, and names its sheet
+   with ?s=. The script answers only for sheets SOD+A added from its
+   Schools tab, so a link to any other sheet gets nothing back.
+   ------------------------------------------------------------------ */
+// The sheet's id, from its full link or on its own.
+function sheetFromText(text) {
+  const t = String(text || '').trim();
+  const m = t.match(/\/spreadsheets\/d\/([A-Za-z0-9_-]{25,80})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{25,80}$/.test(t) ? t : null;
+}
+let sheet = null; // this school's sheet id, or null on ?demo and the setup page
+const api = (q = '') => `${PAGE.SCRIPT_URL}?s=${encodeURIComponent(sheet)}${q}`;
+
+// A student's code: six letters and numbers the script makes on their
+// first save. Read loosely (k7p 2qx, K7P-2QX), shown as K7P-2QX.
+const cleanCode = (v) => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{6}$/.test(t) ? t : ''; };
+const showCode = (c) => (c ? c.slice(0, 3) + '-' + c.slice(3) : '');
+// A code from anything typed or scanned: "K7P-2QX", "k7p 2qx", "SODAK7P2QX"
+// (a keytag or card), or a phone link with &code= in it.
+function codeFrom(text) {
+  const t = String(text || '');
+  const m = t.match(/[?&]code=([A-Za-z0-9]{6})/) || t.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^(?:SODA)?([A-Z0-9]{6})$/);
+  return m ? m[1].toUpperCase() : '';
+}
+
+// Links always name index.html. The website would open it without the
+// name, but a copy opened as a file on a computer would open the folder.
+// One rule that works in both places.
+const pageBase = () => {
+  const here = location.href.split(/[?#]/)[0];
+  return here.endsWith('/') ? here + 'index.html' : here;
+};
+
+// Requests give up after 20 seconds. A sheet that has not been used for a
+// while can take a few seconds to wake up.
+async function request(url, opts = {}) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const res = await fetch(url, { cache: 'no-store', ...opts, signal: ctl.signal });
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// Sent as plain text on purpose. Google Apps Script cannot answer the
+// browser's "preflight" check that a JSON request triggers, and a plain
+// text POST skips that check. The script reads the text as JSON.
+const postJSON = (url, data) => request(url, { method: 'POST', body: JSON.stringify(data) });
+
+// Settings come from someone else's sheet, so check their shape and size
+// before drawing anything with them.
+function checkConfig(c) {
+  if (!c || typeof c !== 'object') return null;
+  const list = (a, n) => (Array.isArray(a) ? a : [])
+    .filter((x) => Array.isArray(x) && typeof x[0] === 'string' && x[0] && typeof x[1] === 'string')
+    .slice(0, n);
+  const text = (v) => String(v ?? '').slice(0, 60);
+  const days = list(c.days, 7).map((x) => [text(x[0]), text(x[1])]);
+  // Slots: id, label, time, length in minutes (0 = unknown, adds no hours),
+  // and start in minutes after midnight (-1 = unknown).
+  const start = (v) => { const n = parseInt(v, 10); return n >= 0 && n < 1440 ? n : -1; };
+  const slots = list(c.slots, 12).map((x) => [text(x[0]), text(x[1]), text(x[2]), Math.max(0, Math.min(600, parseInt(x[3], 10) || 0)), start(x[4])]);
+  if (!days.length || !slots.length) return null;
+  // Phase due dates for the hours counter. Named here, not by the sheet.
+  const phases = (Array.isArray(c.phases) ? c.phases : []).slice(0, 2).map((ph, i) => ({
+    name: `Phase ${i + 1}`,
+    long: ['Phase 1 - Discovery', 'Phase 2 - Action'][i], // the names students read
+    due: ph && /^\d{4}-\d{2}-\d{2}$/.test(ph.due) ? ph.due : '',
+    // School days lost to holidays and events. An older script sent weeks off.
+    lost: Math.max(0, Math.min(200, Math.round(ph && ph.lost != null ? Number(ph.lost) || 0 : (Number(ph && ph.off) || 0) * days.length))),
+    unreadable: !!(ph && ph.unreadable),
+  }));
+  return {
+    group: String(c.group || '').slice(0, 60),
+    weeks: Math.max(1, Math.min(4, parseInt(c.weeks, 10) || 1)),
+    days, slots, phases,
+    checkbox: String(c.checkbox || '').slice(0, 120),
+    studentBoard: c.studentBoard === true,
+    onMap: c.onMap === true,
+  };
+}
+
+/* ------------------------------------------------------------------
+   The current school's layout. Set once from the sheet (or the demo),
+   then everything below draws from it.
+   ------------------------------------------------------------------ */
+let cfg = null;
+let ALL_SLOT_IDS = new Set();
+const weeksList = () => Array.from({ length: cfg.weeks }, (_, i) => i + 1);
+const slotId = (w, d, s) => `w${w}-${d}-${s}`;
+const weekTitle = (w) => (cfg.weeks > 1 ? `Week ${w}` : 'Each week');
+// "After School" can appear twice, so wherever a slot is named in words
+// a repeated label gets its time added.
+const slotName = (slot) =>
+  cfg.slots.filter((x) => x[1] === slot[1]).length > 1 && slot[2] ? `${slot[1]} ${slot[2]}` : slot[1];
+function useConfig(c) {
+  cfg = c;
+  ALL_SLOT_IDS = new Set();
+  for (const w of weeksList()) for (const [d] of cfg.days) for (const [s] of cfg.slots) ALL_SLOT_IDS.add(slotId(w, d, s));
+  const kick = 'SOD+A Challenge · Registering hours' + (cfg.group ? ' · ' + cfg.group : '');
+  $('formKicker').textContent = kick;
+  $('savedKicker').textContent = kick;
+  $('ciKicker').textContent = kick;
+  $('boardKicker').textContent = (cfg.group ? cfg.group + ' · ' : '') + (boardMode === 'student' ? 'Registering hours' : 'Team board');
+  $('checkText').textContent = cfg.checkbox;
+  $('checkWrap').hidden = !cfg.checkbox;
+  $('seeBoardWrap').hidden = !cfg.studentBoard;
+}
+// Two-line row header: label, then the time in small type.
+function slotHeader(el, slot) {
+  const l = document.createElement('span');
+  l.textContent = slot[1];
+  el.appendChild(l);
+  if (slot[2]) {
+    const t = document.createElement('span');
+    t.className = 'slot-time';
+    t.textContent = slot[2];
+    el.appendChild(t);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Saved on this device, one per sheet: the student's code, so this
+   device knows them, and their unsaved changes, so a half-finished icon
+   survives a reload. The sheet is the parent: everything else is read
+   from it each time. Some browsers block storage, so every call is
+   wrapped.
+   ------------------------------------------------------------------ */
+// Saved-on-this-device keys keep their Lab Time names, so phones and
+// computers that know a student still know them after the rename.
+let storeKey = 'soda-labtime-v3:demo';
+const store = {
+  read() { try { return JSON.parse(localStorage.getItem(storeKey)) || null; } catch { return null; } },
+  write(v) { try { localStorage.setItem(storeKey, JSON.stringify(v)); } catch {} },
+  clear() { try { localStorage.removeItem(storeKey); } catch {} },
+};
+const state = {
+  prompts: [],                       // up to three, set by their teacher in the sheet
+  estimate: { hours: 0, phase: 0 }, // the student's guess, and the phase (1 or 2) it is for
+  code: '',                          // their code, made by the script when their teacher added their row
+  px: new Uint8Array(G * G),
+  color: 1,
+  tool: 'draw',
+  mirror: false,
+  slots: new Set(),
+  checked: false,
+  dirty: false,  // changed here since the last save
+  undo: [],
+};
+function persist(dirty = true) {
+  if (!cfg || !state.code) return;
+  if (dirty) state.dirty = true;
+  store.write({
+    code: state.code, dirty: state.dirty, icon: encodeIcon(state.px), slots: [...state.slots],
+    checked: state.checked, estimate: state.estimate, v: 4, // 4 = teacher-set prompts
+  });
+}
+
+// A student's prompts, joined: "laser cutting + protection + soft".
+const promptText = (ps) => (ps || []).filter(Boolean).join(' + ');
+
+/* ------------------------------------------------------------------
+   Icon helpers
+   ------------------------------------------------------------------ */
+const { encode: encodeIcon, decode: decodeIcon, isBlank, url: iconURL, cachedURL: cachedIconURL } = window.SODA_ICONS;
+
+// The icon, or a blank square for a row saved before icons were required.
+function avatar(row, cls) {
+  if (row.icon && !isBlank(decodeIcon(row.icon))) {
+    const img = document.createElement('img');
+    img.className = 'ico ' + (cls || '');
+    img.alt = '';
+    img.src = cachedIconURL(row.icon);
+    return img;
+  }
+  const s = document.createElement('span');
+  s.className = 'ico blank ' + (cls || '');
+  return s;
+}
+
+/* ------------------------------------------------------------------
+   Start me off. A beginning, not an icon: a plain shape or a few dots in
+   ink, different on each tap, for a student who freezes at a blank grid.
+   Colour, detail and meaning are left to them. It replaced "Surprise me",
+   which made whole creatures: those looked generated rather than made,
+   and were not the student's own.
+   ------------------------------------------------------------------ */
+const C = (G - 1) / 2; // the grid's centre, 6 on a 13 grid
+const START_SHAPES = {
+  ring: (x, y) => { const d = Math.hypot(x - C, y - C); return d > 3.7 && d < 4.8; },
+  square: (x, y) => x >= 2 && x <= 9 && y >= 2 && y <= 9 && (x === 2 || x === 9 || y === 2 || y === 9),
+  diamond: (x, y) => Math.abs(x - C) + Math.abs(y - C) === 5,
+  triangle: (x, y) => {
+    if (y < 2 || y > 9) return false;
+    const w = Math.round(((y - 2) * 4.5) / 7); // half-width grows down to the base
+    const l = Math.floor(C) - w, r = Math.ceil(C) + w;
+    return y === 9 ? x >= l && x <= r : x === l || x === r;
+  },
+  frame: (x, y) => x === 0 || y === 0 || x === G - 1 || y === G - 1,
+  line: (x, y) => y === 7 && x >= 1 && x <= G - 2,
+};
+let lastStart = '';
+function makeStart(rng = Math.random) {
+  const px = new Uint8Array(G * G);
+  const kinds = Object.keys(START_SHAPES).concat('dots').filter((k) => k !== lastStart);
+  const kind = kinds[Math.floor(rng() * kinds.length)];
+  lastStart = kind;
+  if (kind === 'dots') {
+    // A few dots, mirrored, to connect or ignore.
+    for (let k = 0; k < 3 + Math.floor(rng() * 3); k++) {
+      const x = 1 + Math.floor(rng() * 5), y = 1 + Math.floor(rng() * 10);
+      px[y * G + x] = 1;
+      px[y * G + (G - 1 - x)] = 1;
+    }
+    return px;
+  }
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (START_SHAPES[kind](x, y)) px[y * G + x] = 1;
+  return px;
+}
+
+// Sample icons for the preview board: a start, filled with one colour and
+// a few marks, roughly what a student might do with it in a minute.
+function sampleIcon(rng) {
+  lastStart = '';
+  const px = makeStart(rng);
+  const fill = 3 + Math.floor(rng() * 13);
+  const mark = 3 + Math.floor(rng() * 13);
+  const q = [[5, 5]];
+  if (!px[5 * G + 5]) {
+    while (q.length) {
+      const [x, y] = q.pop();
+      if (x < 1 || y < 1 || x > G - 2 || y > G - 2 || px[y * G + x]) continue;
+      px[y * G + x] = fill;
+      q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+  }
+  for (let k = 0; k < 3; k++) px[(1 + Math.floor(rng() * 10)) * G + 1 + Math.floor(rng() * 10)] = mark;
+  return px;
+}
+
+/* ==================================================================
+   STUDENT 02 ICON STUDIO
+   ================================================================== */
+const canvas = $('pix');
+const ctx = canvas.getContext('2d');
+let hover = null;
+
+function sizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.round(canvas.getBoundingClientRect().width * dpr);
+  if (w && canvas.width !== w) { canvas.width = canvas.height = w; }
+  drawCanvas();
+}
+function drawCanvas() {
+  const W = canvas.width, s = W / G;
+  if (!W) return;
+  const edge = (i) => Math.round(i * s);
+  ctx.clearRect(0, 0, W, W);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, W);
+  for (let i = 0; i < state.px.length; i++) {
+    const v = state.px[i];
+    if (!v) continue;
+    const x = i % G, y = Math.floor(i / G);
+    ctx.fillStyle = PALETTE[v][0];
+    ctx.fillRect(edge(x), edge(y), edge(x + 1) - edge(x), edge(y + 1) - edge(y));
+  }
+  // Light grid, so students can count pixels.
+  ctx.strokeStyle = 'rgba(14,13,12,0.09)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < G; i++) {
+    const p = edge(i) + 0.5;
+    ctx.moveTo(p, 0); ctx.lineTo(p, W);
+    ctx.moveTo(0, p); ctx.lineTo(W, p);
+  }
+  ctx.stroke();
+  // Mirror line, so the symmetry is visible while it is on.
+  if (state.mirror) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(14,13,12,0.45)';
+    ctx.lineWidth = Math.max(1, W / 300);
+    ctx.setLineDash([W / 60, W / 60]);
+    ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, W); ctx.stroke();
+    ctx.restore();
+  }
+  // Hover ghost on desktop, so a click lands where expected.
+  if (hover && !painting) {
+    ctx.strokeStyle = 'rgba(14,13,12,0.55)';
+    ctx.lineWidth = Math.max(1.5, W / 200);
+    const outline = (x) => ctx.strokeRect(edge(x) + 1, edge(hover.y) + 1, edge(x + 1) - edge(x) - 2, edge(hover.y + 1) - edge(hover.y) - 2);
+    outline(hover.x);
+    if (state.mirror) outline(G - 1 - hover.x);
+  }
+}
+new ResizeObserver(sizeCanvas).observe(canvas);
+
+function cellAt(e) {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor(((e.clientX - r.left) / r.width) * G);
+  const y = Math.floor(((e.clientY - r.top) / r.height) * G);
+  return x >= 0 && y >= 0 && x < G && y < G ? { x, y } : null;
+}
+function setPx(x, y, v) {
+  state.px[y * G + x] = v;
+  if (state.mirror) state.px[y * G + (G - 1 - x)] = v;
+}
+// Bresenham line, so a fast drag leaves no gaps between cells.
+function lineCells(a, b, fn) {
+  let x0 = a.x, y0 = a.y;
+  const dx = Math.abs(b.x - x0), sx = x0 < b.x ? 1 : -1;
+  const dy = -Math.abs(b.y - y0), sy = y0 < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    fn(x0, y0);
+    if (x0 === b.x && y0 === b.y) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+function flood(x, y, v) {
+  const target = state.px[y * G + x];
+  if (target === v) return;
+  const q = [[x, y]];
+  while (q.length) {
+    const [cx, cy] = q.pop();
+    if (cx < 0 || cy < 0 || cx >= G || cy >= G) continue;
+    const i = cy * G + cx;
+    if (state.px[i] !== target) continue;
+    state.px[i] = v;
+    q.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+}
+function pushUndo() {
+  state.undo.push(state.px.slice());
+  if (state.undo.length > 60) state.undo.shift();
+}
+const paintValue = () => (state.tool === 'erase' ? 0 : state.color);
+
+let painting = false, last = null;
+canvas.addEventListener('pointerdown', (e) => {
+  const c = cellAt(e);
+  if (!c) return;
+  e.preventDefault();
+  if (state.tool === 'fill') {
+    pushUndo();
+    flood(c.x, c.y, state.color);
+    if (state.mirror) flood(G - 1 - c.x, c.y, state.color);
+    iconChanged();
+    return;
+  }
+  canvas.setPointerCapture(e.pointerId);
+  pushUndo();
+  painting = true;
+  last = c;
+  setPx(c.x, c.y, paintValue());
+  drawCanvas();
+});
+canvas.addEventListener('pointermove', (e) => {
+  const c = cellAt(e);
+  if (!painting) {
+    if (e.pointerType === 'mouse') {
+      const same = c && hover && c.x === hover.x && c.y === hover.y;
+      if (!same) { hover = c; drawCanvas(); }
+    }
+    return;
+  }
+  if (!c) return;
+  lineCells(last, c, (x, y) => setPx(x, y, paintValue()));
+  last = c;
+  drawCanvas();
+});
+function endStroke() {
+  if (!painting) return;
+  painting = false;
+  // Drop the undo step if the stroke changed nothing.
+  const prev = state.undo[state.undo.length - 1];
+  if (prev && prev.every((v, i) => v === state.px[i])) state.undo.pop();
+  iconChanged();
+}
+canvas.addEventListener('pointerup', endStroke);
+canvas.addEventListener('pointercancel', endStroke);
+canvas.addEventListener('pointerleave', () => { if (hover) { hover = null; drawCanvas(); } });
+
+// Palette
+const paletteEl = $('palette');
+PALETTE.forEach((c, i) => {
+  if (!c) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.style.background = c[0];
+  b.dataset.color = i;
+  b.setAttribute('aria-label', c[1]);
+  b.title = c[1];
+  b.setAttribute('aria-pressed', i === state.color ? 'true' : 'false');
+  paletteEl.appendChild(b);
+});
+paletteEl.addEventListener('click', (e) => {
+  const b = e.target.closest('.swatch');
+  if (!b) return;
+  state.color = +b.dataset.color;
+  paletteEl.querySelectorAll('.swatch').forEach((s) => s.setAttribute('aria-pressed', s === b ? 'true' : 'false'));
+  // Picking a colour while erasing means "I want to draw again".
+  if (state.tool === 'erase') setTool('draw');
+});
+
+// Tools
+function setTool(t) {
+  state.tool = t;
+  document.querySelectorAll('.tool[data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'));
+}
+document.querySelectorAll('.tool[data-tool]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('mirrorBtn').addEventListener('click', (e) => {
+  state.mirror = !state.mirror;
+  e.currentTarget.setAttribute('aria-pressed', state.mirror ? 'true' : 'false');
+  drawCanvas();
+});
+function undo() {
+  if (!state.undo.length) return;
+  state.px.set(state.undo.pop());
+  iconChanged();
+}
+$('undoBtn').addEventListener('click', undo);
+document.addEventListener('keydown', (e) => {
+  if ($('form').hidden) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    undo();
+  }
+});
+$('clearBtn').addEventListener('click', () => {
+  if (isBlank(state.px)) return;
+  pushUndo();
+  state.px.fill(0);
+  iconChanged();
+});
+$('startBtn').addEventListener('click', () => {
+  pushUndo();
+  state.px.set(makeStart());
+  iconChanged();
+});
+
+// Everything that shows the student's icon updates from here.
+function iconChanged() {
+  drawCanvas();
+  const blank = isBlank(state.px);
+  const url = blank ? '' : iconURL(state.px);
+  document.documentElement.style.setProperty('--me', blank ? 'none' : `url("${url}")`);
+  document.documentElement.classList.toggle('no-icon', blank);
+  for (const img of [$('badgeIco'), $('savedIco')]) {
+    img.classList.toggle('blank', blank);
+    if (blank) img.removeAttribute('src'); else img.src = url;
+  }
+  persist();
+}
+
+/* ==================================================================
+   STUDENT PROMPTS. Their teacher's, from the sheet: shown, never typed
+   or picked here, since prompts show on boards and on the public map.
+   ================================================================== */
+function renderPrompts() {
+  const el = $('myPrompts');
+  el.textContent = '';
+  state.prompts.forEach((t, i) => {
+    if (i) { const plus = document.createElement('span'); plus.className = 'prompt-plus'; plus.setAttribute('aria-hidden', 'true'); plus.textContent = '+'; el.appendChild(plus); }
+    const pr = document.createElement('span');
+    pr.className = 'pr';
+    pr.textContent = t;
+    el.appendChild(pr);
+  });
+  const text = promptText(state.prompts);
+  $('badgeName').textContent = text || 'Your prompts';
+  $('badgeName').classList.toggle('empty', !text);
+}
+
+/* ==================================================================
+   STUDENT 04 ESTIMATE
+   Alec's sentences: "Your current schedule gives you # more hours before
+   Phase 1 - Discovery is due. According to your estimate, you need #
+   hours to complete what you had planned." The estimate belongs to the
+   phase it was made for, so when Phase 2 starts it is asked again.
+   ================================================================== */
+const fmtNum = (h) => String(Math.round(h * 2) / 2);
+const estimateFor = (ph) => (ph && state.estimate.phase === ph.n && state.estimate.hours > 0 ? state.estimate.hours : 0);
+function compareText() {
+  const ph = currentPhase();
+  if (!ph) return [];
+  const ahead = labHours().filter(Boolean).find((x) => x.name === ph.name);
+  const est = estimateFor(ph);
+  const out = [];
+  if (ahead) out.push(`Your current schedule gives you ${ahead.hours} more hour${ahead.hours === 1 ? '' : 's'} before ${ph.long} is due.`);
+  if (est) out.push(`According to your estimate, you need ${fmtNum(est)} hour${est === 1 ? '' : 's'} to complete what you had planned.`);
+  // Said plainly, without advice: the student decides what to do about it.
+  if (ahead && est > ahead.hours) out.push(`That is ${fmtNum(est - ahead.hours)} hours more than your schedule gives you.`);
+  return out;
+}
+function renderCompare(el) {
+  const ph = currentPhase();
+  el.hidden = !estimateFor(ph);
+  if (el.hidden) return;
+  const line = document.createElement('p');
+  line.className = 'hours-line';
+  line.textContent = compareText().join(' ');
+  el.textContent = '';
+  el.append(line);
+}
+// Always on the form, ahead of the schedule. The number belongs to the
+// phase that is on now, so when Phase 1's due date passes it is asked again.
+function setupEstimate() {
+  $('estimateStep').hidden = false;
+  const ph = currentPhase() || { n: 1 };
+  const est = estimateFor(ph);
+  $('estimate').value = est ? fmtNum(est) : '';
+  renderCompare($('compare'));
+}
+$('estimate').addEventListener('input', () => {
+  const v = Math.round((parseFloat($('estimate').value) || 0) * 2) / 2;
+  const n = (currentPhase() || { n: 1 }).n;
+  state.estimate = v > 0 && v <= 500 ? { hours: v, phase: n } : { hours: 0, phase: 0 };
+  renderCompare($('compare'));
+  clearError();
+  persist();
+});
+
+/* ==================================================================
+   STUDENT 03 TIMES
+   One table per week. Picked cells carry the student's icon, which is
+   the fun payoff for drawing it.
+   ================================================================== */
+function weekTable(w, makeCell) {
+  const table = document.createElement('table');
+  const thead = table.createTHead().insertRow();
+  const corner = document.createElement('th');
+  corner.className = 'slot';
+  thead.appendChild(corner);
+  for (const [, dl] of cfg.days) {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = dl;
+    thead.appendChild(th);
+  }
+  const tbody = table.createTBody();
+  for (const slot of cfg.slots) {
+    const tr = tbody.insertRow();
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.className = 'slot';
+    slotHeader(th, slot);
+    tr.appendChild(th);
+    for (const [dk, dl] of cfg.days) {
+      const td = tr.insertCell();
+      td.appendChild(makeCell(slotId(w, dk, slot[0]), `${weekTitle(w)} ${dl} ${slotName(slot)}`));
+    }
+  }
+  return table;
+}
+function weekBox(w, extra) {
+  const box = document.createElement('div');
+  box.className = 'week';
+  const head = document.createElement('div');
+  head.className = 'week-head';
+  const title = document.createElement('div');
+  title.className = 'week-title';
+  title.textContent = weekTitle(w);
+  head.appendChild(title);
+  if (extra) head.appendChild(extra);
+  box.appendChild(head);
+  return box;
+}
+
+function buildPicker() {
+  const weeksEl = $('weeks');
+  weeksEl.textContent = '';
+  for (const w of weeksList()) {
+    let copy = null;
+    // Most students keep the same routine every week. One tap copies it.
+    if (w > 1) {
+      copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'tool';
+      copy.textContent = 'Same as Week 1';
+      copy.addEventListener('click', () => copyWeek(1, w));
+    }
+    const box = weekBox(w, copy);
+    box.appendChild(weekTable(w, (id, label) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cell';
+      b.dataset.slot = id;
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', state.slots.has(id) ? 'true' : 'false');
+      return b;
+    }));
+    weeksEl.appendChild(box);
+  }
+}
+$('weeks').addEventListener('click', (e) => {
+  const b = e.target.closest('.cell');
+  if (!b) return;
+  const id = b.dataset.slot;
+  if (state.slots.has(id)) state.slots.delete(id); else state.slots.add(id);
+  b.setAttribute('aria-pressed', state.slots.has(id) ? 'true' : 'false');
+  clearError();
+  renderHours($('hours'));
+  persist();
+});
+function syncPicker() {
+  document.querySelectorAll('#weeks .cell').forEach((b) => b.setAttribute('aria-pressed', state.slots.has(b.dataset.slot) ? 'true' : 'false'));
+  renderHours($('hours'));
+}
+function copyWeek(from, to) {
+  for (const [d] of cfg.days) for (const [s] of cfg.slots) {
+    if (state.slots.has(slotId(from, d, s))) state.slots.add(slotId(to, d, s));
+    else state.slots.delete(slotId(to, d, s));
+  }
+  syncPicker();
+  persist();
+}
+$('check').addEventListener('change', (e) => { state.checked = e.target.checked; clearError(); persist(); });
+
+/* ------------------------------------------------------------------
+   LAB HOURS. What a schedule adds up to before each due date, so the
+   project reads as time it needs, not just a date.
+     per week      the picked slots' minutes, averaged over the rotation
+     school weeks  today to the due date, less the school days lost, which
+                   become weeks through the number of days in this school's week
+   Counted from today, so the number shrinks as the term goes on: a late
+   start costs hours. Phase 2 counts from the Phase 1 due date.
+   ------------------------------------------------------------------ */
+const dateOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+// Whole days between two dates. Rounded, so a clock change in March
+// doesn't shave an hour off a week.
+const daysBetween = (a, b) => Math.round((b - a) / 86400000);
+function labHours() {
+  let perWeek = 0;
+  for (const w of weeksList()) for (const [d] of cfg.days) for (const s of cfg.slots) {
+    if (state.slots.has(slotId(w, d, s[0]))) perWeek += s[3];
+  }
+  perWeek /= cfg.weeks;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let from = today;
+  return cfg.phases.map((ph) => {
+    if (!ph.due) return null;
+    const due = dateOf(ph.due);
+    const start = from;
+    if (due > from) from = due;
+    if (due <= start) return null; // already due
+    const weeks = Math.max(0, daysBetween(start, due) / 7 - ph.lost / cfg.days.length);
+    return { name: ph.name, long: ph.long, due, hours: Math.round((perWeek * weeks) / 60) };
+  });
+}
+/* ------------------------------------------------------------------
+   DONE HOURS. Check-ins logged in the sheet, set against the plan:
+   what has been done for the phase that is on now.
+   ------------------------------------------------------------------ */
+let visits = [];         // this student's check-ins: { date, minutes }
+function cleanVisits(v) {
+  return (Array.isArray(v) ? v : [])
+    .filter((x) => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date))
+    .map((x) => ({ date: x.date, minutes: Math.max(0, Math.min(1440, Number(x.minutes) || 0)) }));
+}
+function startOfToday() { const t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+// Phase 1 until its due date. Phase 2 only after that date has passed,
+// and only when the sheet has a Phase 2 due date. No Phase 1 date means
+// Phase 2 stays hidden: there is nothing to say Phase 1 is done.
+function currentPhase() {
+  const today = startOfToday();
+  const p1 = cfg.phases[0];
+  if (!p1 || !p1.due) return null;
+  const due1 = dateOf(p1.due);
+  if (due1 > today) return { name: p1.name, long: p1.long, n: 1, due: due1, after: null };
+  const p2 = cfg.phases[1];
+  if (!p2 || !p2.due) return null;
+  const due2 = dateOf(p2.due);
+  if (due2 > today) return { name: p2.name, long: p2.long, n: 2, due: due2, after: due1 };
+  return null;
+}
+function doneMinutes(ph) {
+  return visits.filter((v) => {
+    if (!ph) return true;
+    const d = dateOf(v.date);
+    return d <= ph.due && (!ph.after || d > ph.after);
+  }).reduce((n, v) => n + v.minutes, 0);
+}
+// 40 minutes, 1 hour, 2.5 hours: half hours are as fine as it gets.
+function fmtTime(min) {
+  if (min < 60) return `${min} minute${min === 1 ? '' : 's'}`;
+  const h = Math.round(min / 30) / 2;
+  return `${h} hour${h === 1 ? '' : 's'}`;
+}
+function doneText() {
+  if (!visits.length) return '';
+  const ph = currentPhase();
+  return `So far you've registered ${fmtTime(doneMinutes(ph))}${ph ? ' for ' + ph.long : ''}.`;
+}
+
+// Alec's sentence ("This schedule gives you # hours ... before Phase 1 and
+// # hours for Phase 2"), laid out as one tile per phase so it reads at a
+// glance: the number, what it is for, the due date, and, for the phase on
+// now, the hours already done.
+const shownHours = new Map(); // last number shown in each box, so only a change bumps
+function renderHours(el) {
+  // The estimate comparison follows the same picks, so it updates with it.
+  if (el.id === 'hours') renderCompare($('compare'));
+  if (el.id === 'savedHours') renderCompare($('savedCompare'));
+  // One phase at a time. Phase 2's tile appears only once Phase 1 is due.
+  const now = currentPhase();
+  const phNow = labHours().filter(Boolean).find((x) => now && x.name === now.name);
+  el.hidden = !phNow;
+  if (el.hidden) return;
+  const day = (d) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const span = (cls, text) => { const x = document.createElement('span'); x.className = cls; x.textContent = text; return x; };
+  const tile = (ph) => {
+    const t = document.createElement('div');
+    t.className = 'hours-tile';
+    const num = span('hours-num', ph.hours);
+    num.appendChild(document.createElement('small')).textContent = ph.hours === 1 ? 'hour' : 'hours';
+    const key = el.id + ph.name; // only a changed number bumps
+    if (shownHours.has(key) && shownHours.get(key) !== ph.hours) num.classList.add('bump');
+    shownHours.set(key, ph.hours);
+    // Alec's wording: "9 hours / of working time on Phase 1 - Discovery / Due on Feb 11."
+    const forWhat = span('hours-for', 'of working time on ');
+    forWhat.appendChild(document.createElement('span')).textContent = ph.long;
+    t.append(num, forWhat, span('hours-due', `Due on ${day(ph.due)}.`));
+    if (visits.length && now && now.name === ph.name) t.append(span('hours-done', `${fmtTime(doneMinutes(now))} done so far`));
+    return t;
+  };
+  const label = document.createElement('p');
+  label.className = 'hours-label';
+  label.textContent = 'This schedule gives you:';
+  const grid = document.createElement('div');
+  grid.className = 'hours-grid';
+  grid.append(tile(phNow));
+  el.textContent = '';
+  el.append(label, grid);
+}
+
+/* ==================================================================
+   STUDENT SAVE
+   ================================================================== */
+const errorEl = $('error');
+const showError = (m) => { errorEl.textContent = m; };
+const clearError = () => { errorEl.textContent = ''; };
+
+$('saveBtn').addEventListener('click', async () => {
+  // The icon is how a student is recognized, so it is required.
+  if (isBlank(state.px)) { showError('Draw your icon. Stuck? Tap Start me off.'); return; }
+  if (!state.slots.size && !state.checked) { showError('Pick at least one time.'); return; }
+  if (!estimateFor(currentPhase() || { n: 1 })) { showError('Add your estimate. A guess is fine.'); $('estimate').focus(); return; }
+
+  if (!sheet) { markSaved(true); return; }
+
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Saving';
+  try {
+    const data = await postJSON(api(), {
+      code: state.code,
+      estimate: state.estimate.hours ? state.estimate : null,
+      icon: encodeIcon(state.px),
+      slots: [...state.slots].filter((s) => ALL_SLOT_IDS.has(s)),
+      checkbox: state.checked,
+    });
+    if (data && data.error === 'unknown-code') { showError("Your code isn't in your teacher's sheet anymore. Ask your teacher."); return; }
+    if (!data || !data.ok) throw new Error((data && data.error) || 'not saved');
+    markSaved(false);
+  } catch {
+    showError("That didn't save. Check your connection and try again.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save my times';
+  }
+});
+
+function markSaved(preview) {
+  state.dirty = false;
+  persist(false);
+  $('savedTitle').textContent = 'Saved. See you in your creative space.';
+  renderSaved(preview, !preview);
+  hide('form');
+  show('saved');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+// The student's own link: their sheet and their code. Shown only to them,
+// as a QR code for their phone. Opening it loads their settings there,
+// then the code leaves the address bar.
+const myLink = () => `${pageBase()}?s=${sheet}&code=${state.code}`;
+function renderSaved(preview, withPhone) {
+  $('savedName').textContent = promptText(state.prompts);
+  // The preview shows a made-up code, so the card can be judged as it will look.
+  const shown = state.code || (preview ? 'K7P2QX' : '');
+  $('myCodeBlock').hidden = !shown;
+  $('myCode').textContent = showCode(shown);
+  $('phoneBlock').hidden = !withPhone || !sheet || !state.code;
+  if (!$('phoneBlock').hidden) QR.toCanvas(myLink(), $('phoneQr'), 4);
+  const wrap = $('savedWeeks');
+  wrap.textContent = '';
+  for (const w of weeksList()) {
+    const mw = document.createElement('div');
+    mw.className = 'mini-week';
+    const t = document.createElement('div');
+    t.className = 'mw-title';
+    t.textContent = weekTitle(w);
+    const grid = document.createElement('div');
+    grid.className = 'mini-grid';
+    grid.style.gridTemplateColumns = `auto repeat(${cfg.days.length}, 26px)`;
+    grid.appendChild(document.createElement('div')); // corner
+    for (const [, dl] of cfg.days) {
+      const h = document.createElement('div');
+      h.className = 'mini-day';
+      h.textContent = dl.slice(0, 2);
+      grid.appendChild(h);
+    }
+    for (const slot of cfg.slots) {
+      const lab = document.createElement('div');
+      lab.className = 'mini-slot';
+      slotHeader(lab, slot);
+      grid.appendChild(lab);
+      for (const [dk, dl] of cfg.days) {
+        const c = document.createElement('div');
+        c.className = 'mini-cell' + (state.slots.has(slotId(w, dk, slot[0])) ? ' on' : '');
+        c.title = `${dl} ${slotName(slot)}`;
+        grid.appendChild(c);
+      }
+    }
+    mw.append(t, grid);
+    wrap.appendChild(mw);
+  }
+  $('savedCheck').textContent = cfg.checkbox;
+  $('savedCheck').hidden = !(state.checked && cfg.checkbox);
+  $('savedPreview').hidden = !preview;
+  renderHours($('savedHours'));
+  $('take').hidden = isBlank(state.px); // nothing to take away without an icon
+  $('seeBoardBtn').hidden = !cfg.studentBoard;
+}
+$('editBtn').addEventListener('click', () => {
+  hide('saved');
+  show('form');
+  sizeCanvas();
+});
+
+// Not you? This device forgets the student, and the next one types their code.
+$('notMeBtn').addEventListener('click', () => {
+  store.clear();
+  state.code = '';
+  hide('saved', 'form', 'formNote');
+  showGate();
+});
+
+// The form, filled from the student's row (fromRow) and, if this device
+// has changes the student hadn't saved yet, from those.
+function startForm() {
+  const draft = store.read();
+  if (draft && draft.v === 4 && draft.dirty && cleanCode(draft.code) === state.code) {
+    state.px = decodeIcon(draft.icon);
+    state.slots = new Set((draft.slots || []).filter((s) => ALL_SLOT_IDS.has(s)));
+    state.checked = !!draft.checked && !!cfg.checkbox;
+    const de = draft.estimate || {};
+    state.estimate = { hours: Number(de.hours) || 0, phase: de.phase === 2 ? 2 : de.phase === 1 ? 1 : 0 };
+    state.dirty = true;
+  }
+  $('check').checked = state.checked;
+  show('form');
+  buildPicker();
+  setupEstimate();
+  renderHours($('hours'));
+  renderPrompts();
+  iconChanged();
+  sizeCanvas();
+}
+
+/* ------------------------------------------------------------------
+   LOAD MY SETTINGS. A student's code finds the row their teacher made:
+   their prompts, and their icon, times and estimate once they have
+   saved. Three ways in:
+     the code box               typed, or scanned from a keytag or card
+     their phone link           ?s=SHEET&code=CODE, from their saved card
+     this device knows them     the code is saved here
+   The code is taken back out of the address bar, so a screenshot or a
+   shared tab does not pass it on.
+   ------------------------------------------------------------------ */
+async function fetchByCode(c) {
+  const data = await request(api('&code=' + c));
+  const conf = data && data.ok && data.row && checkConfig(data.config);
+  return conf ? { data, conf } : { error: (data && data.error) || 'bad' };
+}
+// The student's row into the page, and this device remembers their code.
+function fromRow(data) {
+  const row = data.row;
+  state.code = cleanCode(data.code);
+  state.prompts = (Array.isArray(row.parts) ? row.parts : []).map((x) => String(x).slice(0, 60)).filter(Boolean).slice(0, 3);
+  state.px = decodeIcon(String(row.icon || ''));
+  state.slots = new Set((row.slots || []).map(String).filter((s) => ALL_SLOT_IDS.has(s)));
+  state.checked = !!row.checkbox && !!cfg.checkbox;
+  const e = row.estimate;
+  state.estimate = e && e.hours ? { hours: Number(e.hours), phase: e.phase === 2 ? 2 : 1 } : { hours: 0, phase: 0 };
+  state.dirty = false;
+  visits = cleanVisits(data.visits); // with the row, for the done line
+  const draft = store.read();
+  if (!(draft && draft.dirty && cleanCode(draft.code) === state.code)) persist(false);
+}
+// Their own page: home if they have an icon, the form if not yet.
+function showMine(data, conf) {
+  useConfig(conf);
+  fromRow(data);
+  hide('gate', 'loading');
+  show('formNote');
+  startForm();
+  if (isBlank(state.px)) return; // first time: design an icon and a schedule
+  hide('form');
+  $('savedTitle').textContent = 'Your schedule';
+  renderSaved(false, true);
+  show('saved');
+}
+async function openByCode(raw, fromLink) {
+  if (fromLink) history.replaceState(null, '', `${pageBase()}?s=${sheet}`);
+  show('loading');
+  try {
+    const r = await fetchByCode(cleanCode(raw));
+    hide('loading');
+    if (r.error) {
+      if (r.error === 'unknown-code') store.clear();
+      showGate(r.error === 'unknown-code' ? "That code isn't in your teacher's sheet. Check it against your card." : '');
+      return;
+    }
+    showMine(r.data, r.conf);
+    if (fromLink) $('phoneBlock').hidden = true; // already on their phone
+  } catch {
+    hide('loading');
+    show('broken');
+  }
+}
+function showGate(message = '') {
+  $('gateError').textContent = message;
+  $('gateCode').value = '';
+  show('gate');
+  $('gateCode').focus();
+}
+async function gateGo(c = codeFrom($('gateCode').value)) {
+  if (!c) { $('gateError').textContent = 'Your code is 6 letters and numbers, like K7P-2QX.'; return; }
+  $('gateGo').disabled = true;
+  await openByCode(c, false);
+  $('gateGo').disabled = false;
+}
+$('gateGo').addEventListener('click', () => gateGo());
+$('gateCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); gateGo(); } });
+
+/* ==================================================================
+   TAKE YOUR ICON WITH YOU
+   Students get one download, Download my icon: the icon with the prompt
+   under it, on a white sticker, for their Miro zone.
+   The teacher's board makes the rest for the whole group at once:
+     Check-in cards   printed, bank-card size, with the code as a QR
+     Laser tags       one SVG in millimetres. Coloured squares are
+                      engraving, red hairlines cut each tag out.
+   The tag is the icon alone: text on a laser needs outlines, and the icon
+   is what identifies a student. Sizes live in PAGE.TAG at the top.
+   ================================================================== */
+
+// An icon's coloured pixels as [x, y, palette index].
+function iconCells(px = state.px) {
+  const out = [];
+  for (let i = 0; i < px.length; i++) if (px[i]) out.push([i % G, Math.floor(i / G), px[i]]);
+  return out;
+}
+// File names from the prompt: soda-hours-laser-cutting-protection.
+const fileBase = () => 'soda-hours-' + (promptText(state.prompts).normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'icon');
+
+function download(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+// Miro badge. Drawn big on purpose: Miro boards get zoomed, and the pixels
+// stay hard squares at every size. The prompt is set in VT323, the page's
+// pixel face, one part per line.
+async function badgePNG() {
+  const P = PAGE.TAG.pngScale, m = P * 2;
+  const lines = state.prompts.slice();
+  const size = Math.round(P * 1.4), lineH = Math.round(size * 1.05);
+  const font = `${size}px VT323, ui-monospace, monospace`;
+  try { await document.fonts.load(`${size}px VT323`); } catch {}
+  const c = document.createElement('canvas');
+  let x = c.getContext('2d');
+  x.font = font;
+  const textW = Math.max(0, ...lines.map((l) => x.measureText(l).width));
+  c.width = Math.ceil(Math.max(G * P, textW) + m * 2);
+  c.height = Math.ceil(G * P + (lines.length ? P + lines.length * lineH : 0) + m * 2);
+  x = c.getContext('2d'); // resizing a canvas resets it
+  roundRect(x, 2, 2, c.width - 4, c.height - 4, m * 0.75);
+  x.fillStyle = '#ffffff';
+  x.fill();
+  x.lineWidth = 4;
+  x.strokeStyle = 'rgba(14,13,12,0.14)'; // the page's --line, so it reads as the same sticker
+  x.stroke();
+  const left = Math.round((c.width - G * P) / 2);
+  for (const [cx, cy, v] of iconCells()) {
+    x.fillStyle = PALETTE[v][0];
+    x.fillRect(left + cx * P, m + cy * P, P, P);
+  }
+  x.fillStyle = '#0e0d0c';
+  x.font = font;
+  x.textAlign = 'center';
+  x.textBaseline = 'top';
+  lines.forEach((l, i) => x.fillText(l, c.width / 2, m + G * P + P + i * lineH));
+  c.toBlob((b) => { if (b) download(b, fileBase() + '-icon.png'); }, 'image/png');
+}
+$('pngBtn').addEventListener('click', badgePNG);
+
+// Laser keytags for the whole group, in one file, PAGE.TAG.perRow across.
+// Each one, top to bottom: the hole, the icon, the code as a QR code or a
+// barcode (type), and the code in pixel letters. Each colour is its own
+// group (engrave-black, engrave-red...) across all tags, and the code is
+// "engrave-code", so laser software can set each one. In raster
+// engraving, white means bare material. Students without an icon yet are
+// left out: their keytag comes once they have drawn it.
+function keytagsSVG(rows, type) {
+  const T = PAGE.TAG;
+  const n = (v) => +v.toFixed(3);
+  const m = T.marginMm, hole = Math.max(0, T.holeMm), px = T.pixelMm;
+  const iconW = G * px;
+  const qrSize = 21 * T.qrModuleMm; // a code fits the smallest QR version, 21 squares
+  const barW = BAR.modules('SODAAAAAAA').length * T.barModuleMm;
+  const codeW = type === 'bar' ? barW : qrSize;
+  const codeH = type === 'bar' ? T.barHeightMm : qrSize;
+  const textW = 41 * T.letterMm, textH = 7 * T.letterMm; // "K7P-2QX": 7 letters, 6 squares apart
+  const W = Math.max(iconW, codeW, textW) + m * 2;
+  const top = hole ? m + hole + m : m;
+  const H = top + iconW + m + codeH + m + textH + m;
+  const across = Math.max(1, Math.min(T.perRow, rows.length));
+  const paths = new Map(), cuts = [];
+  let code = '';
+  const sq = (x, y, w, h) => `M${n(x)} ${n(y)}h${n(w)}v${n(h)}h${n(-w)}z`;
+  rows.forEach((r, i) => {
+    const ox = (i % across) * (W + T.gapMm), oy = Math.floor(i / across) * (H + T.gapMm);
+    const cx = (w) => ox + (W - w) / 2; // centred across the tag
+    for (const [x, y, v] of iconCells(decodeIcon(r.icon))) {
+      paths.set(v, (paths.get(v) || '') + sq(cx(iconW) + x * px, oy + top + y * px, px, px));
+    }
+    const y0 = oy + top + iconW + m;
+    if (type === 'bar') {
+      const { runs } = BAR.runs('SODA' + r.code);
+      runs.forEach(([x, w]) => { code += sq(cx(barW) + x * T.barModuleMm, y0, w * T.barModuleMm, codeH); });
+    } else {
+      QR.encode('SODA' + r.code).forEach((line, y) => line.forEach((dark, x) => {
+        if (dark) code += sq(cx(qrSize) + x * T.qrModuleMm, y0 + y * T.qrModuleMm, T.qrModuleMm, T.qrModuleMm);
+      }));
+    }
+    const t = FONT.cells(showCode(r.code));
+    t.cells.forEach(([x, y]) => { code += sq(cx(textW) + x * T.letterMm, y0 + codeH + m + y * T.letterMm, T.letterMm, T.letterMm); });
+    cuts.push(`<rect x="${n(ox)}" y="${n(oy)}" width="${n(W)}" height="${n(H)}" rx="${n(Math.min(T.cornerMm, W / 2))}"/>`);
+    if (hole) cuts.push(`<circle cx="${n(ox + W / 2)}" cy="${n(oy + m + hole / 2)}" r="${n(hole / 2)}"/>`);
+  });
+  const down = Math.ceil(rows.length / across);
+  const SW = across * W + (across - 1) * T.gapMm, SH = down * H + (down - 1) * T.gapMm;
+  const svg = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${n(SW)}mm" height="${n(SH)}mm" viewBox="0 0 ${n(SW)} ${n(SH)}">`,
+    `<title>SOD+A keytags, ${rows.length}</title>`,
+    '<!-- SOD+A Registering Hours. Units are millimetres. Coloured squares are engraving, one group per colour; the code is engrave-code. Red hairlines are cut lines. -->',
+    '<g id="engrave" shape-rendering="crispEdges">',
+    ...[...paths].map(([v, d]) => `<path id="engrave-${PALETTE[v][1].toLowerCase()}" fill="${PALETTE[v][0]}" d="${d}"/>`),
+    `<path id="engrave-code" fill="#000000" d="${code}"/>`,
+    '</g>',
+    `<g id="cut" fill="none" stroke="${T.cutColor}" stroke-width="${T.cutWidthMm}">`,
+    ...cuts,
+    '</g>',
+    '</svg>',
+  ];
+  download(new Blob([svg.join('\n')], { type: 'image/svg+xml' }), `soda-keytags-${type === 'bar' ? 'barcode' : 'qr'}.svg`);
+}
+
+// Code cards for the whole group, laid out for the printer: the code as
+// text and as a QR code or a barcode (type), the student's prompts, and
+// their icon once they have one. Printed first, so students get their
+// code before they have drawn anything. No names.
+function printCards(rows, type) {
+  const area = $('printArea');
+  area.textContent = '';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  for (const r of rows) {
+    const card = el('div', 'card' + (type === 'bar' ? ' bar' : ''));
+    const words = el('div');
+    words.append(el('div', 'card-code', showCode(r.code)), el('div', 'card-prompt', r.prompt));
+    const face = r.icon && !isBlank(decodeIcon(r.icon)) ? el('img', 'card-ico') : el('div', 'card-ico');
+    if (face.tagName === 'IMG') { face.alt = ''; face.src = cachedIconURL(r.icon); }
+    if (type === 'bar') {
+      const bar = BAR.toCanvas('SODA' + r.code, document.createElement('canvas'), 4, 120);
+      bar.className = 'card-bar';
+      card.append(words, face, bar);
+    } else {
+      const qr = QR.toCanvas('SODA' + r.code, document.createElement('canvas'), 8);
+      qr.className = 'card-qr';
+      const left = el('div');
+      left.style.cssText = 'display:flex;flex-direction:column;justify-content:space-between';
+      left.append(face, words);
+      card.append(left, qr);
+    }
+    card.append(el('div', 'card-foot', 'SOD+A Registering Hours · scan or type your code'));
+    area.appendChild(card);
+  }
+  document.body.classList.add('printing');
+  // The pictures are data images, so they are ready by the next frame.
+  requestAnimationFrame(() => setTimeout(() => window.print(), 50));
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+
+/* ==================================================================
+   TEAM BOARD
+   Two ways in, same board:
+     teacher   ?s=SHEET&team      asks for the teacher key once, then
+                                  every student with codes, the student
+                                  link, cards, keytags, tablet mode
+     student   ?s=SHEET&board     only if the Settings tab says Yes.
+                                  Icons, prompts and times, no codes.
+   Seeing other icons pile up on a time slot is the nudge to come in, so
+   the student view is the one meant for a screen in the lab.
+   ================================================================== */
+let teacherKey = null;
+let boardMode = 'teacher';
+let teacherRows = []; // the rows behind Print code cards and Laser keytags
+let codeType = 'qr';  // QR code or barcode on cards and keytags, chosen before printing
+// The teacher key is kept on this device after the first time, and never
+// in the address bar, where a shared link or a screenshot would pass it on.
+const keyStore = () => 'soda-hours-key:' + sheet;
+function savedKey() { try { return localStorage.getItem(keyStore()) || ''; } catch { return ''; } }
+function saveKey(k) { try { if (k) localStorage.setItem(keyStore(), k); else localStorage.removeItem(keyStore()); } catch {} }
+const BOARD_CLOSED = "This board isn't open to students yet. Ask your facilitator.";
+
+async function loadBoard() {
+  const meta = $('boardMeta');
+  const student = boardMode === 'student';
+  meta.textContent = 'Loading';
+  try {
+    const data = await request(api(student ? '&board=1' : '&key=' + encodeURIComponent(teacherKey)));
+    if (!data || !data.ok) {
+      if (data && data.error === 'wrong-key') { saveKey(''); askKey("That key doesn't match the Teacher key in your Settings tab."); return; }
+      meta.textContent = data && data.error === 'no-key-set' ? 'Add a teacher key in the Settings tab first.'
+        : data && data.error === 'board-off' ? BOARD_CLOSED
+        : "Couldn't load the board.";
+      return;
+    }
+    if (!student) saveKey(teacherKey);
+    const c = checkConfig(data.config);
+    if (!c) { meta.textContent = "Couldn't read the Settings tab."; return; }
+    useConfig(c);
+    const rows = Array.isArray(data.rows) ? data.rows : [];
+    teacherRows = student ? [] : rows
+      .filter((r) => r && r.prompt && cleanCode(r.code))
+      .map((r) => ({ prompt: String(r.prompt).slice(0, 100), code: cleanCode(r.code), icon: String(r.icon || '') }))
+      .sort((a, b) => a.prompt.localeCompare(b.prompt));
+    $('teamTools').hidden = student;
+    const waiting = teacherRows.filter((r) => isBlank(decodeIcon(r.icon))).length;
+    renderBoard(rows, student ? '' : !teacherRows.length ? "Add students and their prompts in your sheet's Students tab, then Refresh."
+      : waiting ? `${waiting} still to draw their icon, so no keytag yet` : '', Array.isArray(data.today) ? data.today.map(String) : []);
+  } catch {
+    meta.textContent = "Couldn't load the board. Check your connection.";
+  }
+}
+
+function renderBoard(rawRows, note, today = []) {
+  // Each row's "name" here is its prompt, which is what students go by.
+  const rows = rawRows
+    // A prompt no longer on the school's lists comes without one: the icon still shows.
+    .filter((r) => r && (r.prompt || r.icon))
+    .map((r) => ({ id: String(r.id || ''), name: String(r.prompt || '').slice(0, 100), icon: String(r.icon || ''), code: cleanCode(r.code),
+      checkbox: !!r.checkbox, slots: new Set(Array.isArray(r.slots) ? r.slots.map(String) : []) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const n = rows.length;
+  $('boardMeta').textContent = `${n} student${n === 1 ? '' : 's'}${note ? '. ' + note : ''}`;
+
+  let max = 1;
+  const who = new Map();
+  for (const id of ALL_SLOT_IDS) {
+    const list = rows.filter((r) => r.slots.has(id));
+    who.set(id, list);
+    max = Math.max(max, list.length);
+  }
+
+  const weeksEl = $('boardWeeks');
+  weeksEl.textContent = '';
+  for (const w of weeksList()) {
+    const box = weekBox(w);
+    box.appendChild(weekTable(w, (id, label) => {
+      const list = who.get(id) || [];
+      const cell = document.createElement('div');
+      cell.className = 'bcell';
+      cell.title = list.length ? list.map((r) => r.name).join(', ') : label;
+      cell.dataset.ids = list.map((r) => r.id).join(' ');
+      // Busier slots get a stronger mint, so gaps and crowds show at a glance.
+      if (list.length) cell.style.background = `color-mix(in srgb, #9fdcbc ${Math.round(18 + 62 * (list.length / max))}%, white)`;
+      for (const r of list) {
+        const a = avatar(r);
+        a.dataset.id = r.id;
+        cell.appendChild(a);
+      }
+      if (list.length) {
+        const c = document.createElement('span');
+        c.className = 'bcount';
+        c.textContent = list.length;
+        cell.appendChild(c);
+      }
+      return cell;
+    }));
+    weeksEl.appendChild(box);
+  }
+
+  const chip = (r) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.dataset.id = r.id;
+    b.setAttribute('aria-pressed', 'false');
+    const nm = document.createElement('span');
+    nm.className = 'cn';
+    nm.textContent = r.name;
+    nm.title = r.name;
+    b.append(avatar(r), nm);
+    // Codes only ever come with the teacher's board, for a student who lost theirs.
+    if (r.code) { const cc = document.createElement('span'); cc.className = 'cc'; cc.textContent = showCode(r.code); b.appendChild(cc); }
+    return b;
+  };
+  const ticked = cfg.checkbox ? rows.filter((r) => r.checkbox) : [];
+  $('boardCheckBlock').hidden = !ticked.length;
+  $('boardCheckTitle').textContent = cfg.checkbox;
+  $('boardCheck').textContent = '';
+  ticked.forEach((r) => $('boardCheck').appendChild(chip(r)));
+  $('roster').textContent = '';
+  rows.forEach((r) => $('roster').appendChild(chip(r)));
+  // Who has checked in today. On a lab screen, this is the nudge.
+  const here = rows.filter((r) => today.includes(r.id));
+  $('todayBlock').hidden = !here.length;
+  $('todayRoster').textContent = '';
+  here.forEach((r) => $('todayRoster').appendChild(chip(r)));
+}
+
+// Tap a name: their slots light up, everyone else fades.
+$('board').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  const board = $('board');
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  board.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', on && c.dataset.id === b.dataset.id ? 'true' : 'false'));
+  board.querySelectorAll('.hl').forEach((el) => el.classList.remove('hl'));
+  board.classList.toggle('focusing', on);
+  if (!on) return;
+  board.querySelectorAll('.bcell').forEach((cell) => {
+    if (cell.dataset.ids.split(' ').includes(b.dataset.id)) cell.classList.add('hl');
+  });
+  board.querySelectorAll(`.bcell [data-id="${CSS.escape(b.dataset.id)}"]`).forEach((el) => el.classList.add('hl'));
+});
+$('refreshBtn').addEventListener('click', () => { if (sheet) loadBoard(); else showDemoBoard(); });
+$('printCardsBtn').addEventListener('click', () => printCards(teacherRows, codeType));
+$('tagsBtn').addEventListener('click', () => {
+  const drawn = teacherRows.filter((r) => !isBlank(decodeIcon(r.icon)));
+  if (drawn.length) keytagsSVG(drawn, codeType);
+});
+document.querySelectorAll('[data-codetype]').forEach((b) => b.addEventListener('click', () => {
+  codeType = b.dataset.codetype;
+  document.querySelectorAll('[data-codetype]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+// The teacher's board: the key from this device, or asked for once.
+function startTeam(fromLink) {
+  boardMode = 'teacher';
+  // An old ?key= link still works; the key moves out of the address bar.
+  if (fromLink) { saveKey(fromLink); history.replaceState(null, '', `${pageBase()}?s=${sheet}&team`); }
+  show('board');
+  const link = `${pageBase()}?s=${sheet}`;
+  $('studentLink').textContent = link;
+  $('studentLink').href = link;
+  $('tabletLink').href = `${pageBase()}?s=${sheet}&in`;
+  const toStudent = $('toStudent');
+  toStudent.href = link;
+  toStudent.textContent = 'Open the student page';
+  toStudent.hidden = false;
+  teacherKey = savedKey();
+  if (!teacherKey) { askKey(''); return; }
+  loadBoard();
+  keepBoardFresh();
+}
+function askKey(message) {
+  $('boardMeta').textContent = message || 'Type the Teacher key from your Settings tab. This device remembers it.';
+  $('teamTools').hidden = true;
+  show('keyForm');
+  $('teamKey').focus();
+}
+function keyGo() {
+  teacherKey = $('teamKey').value.trim();
+  if (!teacherKey) return;
+  hide('keyForm');
+  loadBoard();
+}
+$('teamKeyGo').addEventListener('click', keyGo);
+$('teamKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') keyGo(); });
+
+document.querySelectorAll('[data-copy-from]').forEach((b) => b.addEventListener('click', () => {
+  copyText($(b.dataset.copyFrom).textContent, b);
+}));
+async function copyText(text, btn) {
+  const label = btn.textContent;
+  const flash = (msg) => { btn.textContent = msg; setTimeout(() => { btn.textContent = label; }, 1600); };
+  try {
+    await navigator.clipboard.writeText(text);
+    flash('Copied');
+  } catch {
+    // Older browsers: copy through a hidden text box.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    flash(ok ? 'Copied' : "Couldn't copy");
+  }
+}
+
+// A board left open on a lab screen keeps itself current. Every five
+// minutes, and only while the tab is showing.
+function keepBoardFresh() {
+  setInterval(() => { if (!document.hidden) loadBoard(); }, 5 * 60 * 1000);
+}
+
+// "See who's in when" on the form and the saved card.
+function openStudentBoard() {
+  if (sheet) location.href = `${pageBase()}?s=${sheet}&board`;
+  else showDemoBoard();
+}
+document.querySelectorAll('[data-see-board]').forEach((b) => b.addEventListener('click', openStudentBoard));
+
+/* Preview board with made-up names, so the layout can be judged before
+   any sheet exists. Seeded, so it looks the same every time. */
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function showDemoBoard() {
+  const rng = mulberry32(11);
+  const odds = [0.1, 0.32, 0.28, 0.16, 0.2, 0.2];
+  const me = promptText(state.prompts);
+  // Sample prompts. The last two share one on purpose: teachers can give
+  // the same prompts twice, and the icons tell the students apart.
+  const pick = (a) => a[Math.floor(rng() * a.length)] || '';
+  const names = Array.from({ length: 11 }, () => `${pick(DEMO_PROMPTS.techniques)} + ${pick(DEMO_PROMPTS.themes)}`);
+  names.push(names[10]);
+  const rows = names.map((prompt, i) => {
+    const slots = [];
+    for (const w of weeksList()) for (const [d] of cfg.days) cfg.slots.forEach(([s], si) => {
+      if (rng() < (odds[si] ?? 0.2)) slots.push(slotId(w, d, s));
+    });
+    return { id: 'demo' + i, prompt, icon: encodeIcon(sampleIcon(rng)), slots, checkbox: rng() < 0.3 };
+  });
+  if (me && (state.slots.size || state.checked)) {
+    rows.push({ id: 'me', prompt: me, icon: encodeIcon(state.px), slots: [...state.slots], checkbox: state.checked });
+  }
+  show('board');
+  renderBoard(rows, 'Sample prompts, for preview only', ['demo1', 'demo6', 'demo10']);
+  $('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('demoBoardBtn').addEventListener('click', showDemoBoard);
+
+/* ==================================================================
+   REGISTER HOURS (?s=SHEET&in, tablet mode)
+   Alec: hours are registered only in person, in the creative space, or by
+   the teacher. So only a device the teacher has unlocked with the teacher
+   key can register: the lab tablet, or the teacher's own. Students can't
+   register from their phone or from home; the script refuses a visit
+   without the key.
+     the lab tablet      students tap their icon, type their code or scan
+                         their keytag, pick their times, Register
+     the teacher's own   the same, to register a student themselves
+   The tablet goes back to the start by itself, ready for the next student.
+   ================================================================== */
+const ci = { code: null, who: null, timer: null };
+const minutesNow = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+
+// The code box shows with the icons, and on its own when the icons are off.
+function ciShow(part, withCode = part === 'ciPick') {
+  ['ciPick', 'ciTimes', 'ciDone', 'ciMsg', 'ciKeyRow'].forEach((id) => { $(id).hidden = id !== part; });
+  $('ciCodeRow').hidden = !withCode;
+  $('ciCodeHint').textContent = part === 'ciPick' ? 'Or type your code.' : 'Your code is on your keytag or card, like K7P-2QX.';
+  if (withCode) { $('ciCode').value = ''; $('ciCodeError').textContent = ''; }
+}
+function ciMessage(text, withCode = false) {
+  $('ciMsg').textContent = text;
+  ciShow('ciMsg', withCode);
+}
+function ciBadge(img, nameEl, row) {
+  img.parentElement.hidden = !row.name && !row.icon;
+  nameEl.textContent = row.name;
+  const blank = !row.icon || isBlank(decodeIcon(row.icon));
+  img.classList.toggle('blank', blank);
+  if (blank) img.removeAttribute('src'); else img.src = cachedIconURL(row.icon);
+}
+
+// The key is shared with the team board on this device (savedKey), so
+// Tablet mode opened from the board goes straight in.
+function startTablet() {
+  show('checkin');
+  teacherKey = savedKey();
+  if (teacherKey) ciPicker();
+  else askTabletKey('');
+}
+function askTabletKey(message) {
+  $('ciKeyError').textContent = message;
+  ciShow('ciKeyRow', false);
+  $('ciKey').focus();
+}
+function tabletKeyGo() {
+  teacherKey = $('ciKey').value.trim();
+  if (teacherKey) ciPicker();
+}
+$('ciKeyGo').addEventListener('click', tabletKeyGo);
+$('ciKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); tabletKeyGo(); } });
+// The script refuses a visit without the key. On this device the key was
+// wrong or has changed in Settings: ask again.
+function keyRefused(data) {
+  if (!data || (data.error !== 'wrong-key' && data.error !== 'no-key-set')) return false;
+  saveKey('');
+  askTabletKey(data.error === 'no-key-set' ? 'Add a Teacher key in the Settings tab first.' : "That key doesn't match the Teacher key in your Settings tab.");
+  return true;
+}
+
+async function ciPicker() {
+  clearTimeout(ci.timer);
+  Object.assign(ci, { code: null, who: null });
+  try {
+    const data = await request(api('&in=1&key=' + encodeURIComponent(teacherKey)));
+    if (keyRefused(data)) return;
+    saveKey(teacherKey);
+    // Icons are shown only when the board is open to students. Codes and
+    // keytags work either way.
+    if (data && data.error === 'board-off') { useConfig(checkConfig(data.config) || cfg); ciMessage('Type your code, or scan your keytag.', true); return; }
+    const c = data && data.ok && checkConfig(data.config);
+    if (!c) throw new Error('bad');
+    useConfig(c);
+    const roster = (Array.isArray(data.roster) ? data.roster : [])
+      .filter((r) => r && typeof r.who === 'string')
+      .map((r) => ({ who: r.who, name: String(r.prompt || '').slice(0, 100), icon: String(r.icon || ''), here: !!r.here,
+        slots: Array.isArray(r.slots) ? r.slots.map(String) : [] }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const el = $('ciRoster');
+    el.textContent = '';
+    for (const r of roster) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (r.here ? ' here' : '');
+      let face = avatar(r);
+      if (face.tagName !== 'IMG') { face = document.createElement('span'); face.className = 'ico blank'; }
+      const nm = document.createElement('span');
+      nm.className = 'cn';
+      nm.textContent = r.name;
+      b.append(face, nm);
+      b.setAttribute('aria-label', r.name + (r.here ? ', already in today' : ''));
+      b.addEventListener('click', () => {
+        ci.who = r.who;
+        state.slots = new Set(r.slots);
+        visits = [];
+        ciTimes(r);
+      });
+      el.appendChild(b);
+    }
+    if (!roster.length) { ciMessage('Type your code, or scan your keytag.', true); return; }
+    ciShow('ciPick');
+  } catch {
+    ciMessage("Couldn't reach the sheet. Check your connection and try again.");
+  }
+}
+
+// A typed code: their badge and times.
+async function ciTypedCode() {
+  const c = codeFrom($('ciCode').value);
+  const err = $('ciCodeError');
+  if (!c) { err.textContent = 'Your code is 6 letters and numbers, like K7P-2QX.'; return; }
+  clearTimeout(ci.timer);
+  $('ciCodeGo').disabled = true;
+  try {
+    const r = await fetchByCode(c);
+    if (r.error) { err.textContent = r.error === 'unknown-code' ? "That code isn't in this sheet. Check it against your keytag." : "That didn't work. Try again."; return; }
+    useConfig(r.conf);
+    Object.assign(ci, { code: c, who: null });
+    state.slots = new Set((r.data.row.slots || []).map(String));
+    visits = cleanVisits(r.data.visits);
+    ciTimes({ name: r.data.row.prompt, icon: r.data.row.icon });
+  } catch {
+    err.textContent = "That didn't work. Check the connection and try again.";
+  } finally {
+    $('ciCodeGo').disabled = false;
+  }
+}
+$('ciCodeGo').addEventListener('click', ciTypedCode);
+$('ciCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.stopPropagation(); ciTypedCode(); } });
+
+// Today's times as big buttons. The one on now (from 15 minutes before
+// it starts) is already picked, so most check-ins are one tap.
+// A time is "on" from 15 minutes before it starts until it ends.
+const onNow = (s, now) => s[4] >= 0 && now >= s[4] - 15 && now < s[4] + Math.max(s[3], 30);
+function ciTimes(row) {
+  ciBadge($('ciIco'), $('ciName'), row);
+  const now = minutesNow();
+  const wrap = $('ciSlots');
+  wrap.textContent = '';
+  for (const s of cfg.slots) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ci-slot';
+    b.dataset.slot = s[0];
+    slotHeader(b, s);
+    const on = onNow(s, now);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      $('ciError').textContent = '';
+    });
+    wrap.appendChild(b);
+  }
+  $('ciError').textContent = '';
+  $('ciNotMe').hidden = false;
+  ciShow('ciTimes');
+}
+
+$('ciBtn').addEventListener('click', async () => {
+  const slots = [...document.querySelectorAll('#ciSlots .ci-slot[aria-pressed="true"]')].map((b) => b.dataset.slot);
+  if (!slots.length) { $('ciError').textContent = 'Pick the times you are here for.'; return; }
+  const btn = $('ciBtn');
+  btn.disabled = true;
+  try {
+    const data = await postJSON(api(), { action: 'checkin', key: teacherKey, code: ci.code || undefined, who: ci.code ? undefined : ci.who, slots });
+    if (keyRefused(data)) return;
+    if (!data || !data.ok) {
+      $('ciError').textContent = data && data.error === 'unknown' ? "That student isn't in this sheet anymore. Save your times again." : "That didn't work. Try again.";
+      return;
+    }
+    visits = cleanVisits(data.visits);
+    ciDone(data);
+  } catch {
+    $('ciError').textContent = "That didn't work. Check the connection and try again.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Planned against done, in one place: what they've logged for this phase,
+// and what their schedule still gives them before it is due.
+function ciDone(data) {
+  ciBadge($('ciDoneIco'), $('ciDoneName'), { name: data.prompt, icon: data.icon });
+  $('ciDoneTitle').textContent = data.added ? 'Registered.' : 'Already registered for those times today.';
+  if (Array.isArray(data.slots)) state.slots = new Set(data.slots.map(String));
+  const e = data.estimate;
+  state.estimate = e && e.hours ? { hours: Number(e.hours), phase: e.phase === 2 ? 2 : 1 } : { hours: 0, phase: 0 };
+  $('ciDoneText').textContent = [doneText()].concat(compareText()).filter(Boolean).join(' ');
+  ciShow('ciDone');
+  // The tablet is shared: back to the icons after a moment.
+  ci.timer = setTimeout(ciPicker, 8000);
+}
+$('ciNext').addEventListener('click', ciPicker);
+
+/* ------------------------------------------------------------------
+   SCANNERS. A USB or Bluetooth scanner, 1D or 2D, or a camera scanner
+   that "types" what it reads, very fast, then presses Enter. Keys under
+   80 ms apart are collected; Enter ends the scan. "SODA" + a code is a
+   keytag or card, as a QR code or a barcode. The QR on a student's saved
+   card (their phone link) works too. On the code box it opens their page;
+   in tablet mode it registers their hours.
+   ------------------------------------------------------------------ */
+let scanBuf = '', scanAt = 0;
+document.addEventListener('keydown', (e) => {
+  const onGate = !$('gate').hidden;
+  if (($('checkin').hidden || !$('ciKeyRow').hidden) && !onGate) return;
+  const now = performance.now();
+  if (now - scanAt > 80) scanBuf = '';
+  scanAt = now;
+  if (e.key === 'Enter') {
+    const c = /SODA[A-Z0-9]{6}$|[?&]code=/i.test(scanBuf) ? codeFrom(scanBuf.replace(/^.*(SODA[A-Z0-9]{6})$/i, '$1')) : '';
+    scanBuf = '';
+    if (c) { e.preventDefault(); if (onGate) gateGo(c); else scanned(c); }
+    return;
+  }
+  if (e.key.length === 1) scanBuf += e.key;
+});
+// Checked in for the time that is on now. If none is on, the student
+// picks their times first, then the same card does the rest.
+async function scanned(c) {
+  clearTimeout(ci.timer);
+  Object.assign(ci, { code: c, who: null });
+  if (!cfg) {
+    try {
+      const data = await request(api());
+      const c = data && data.ok && checkConfig(data.config);
+      if (!c) throw new Error('bad');
+      useConfig(c);
+    } catch { ciMessage("Couldn't reach the sheet. Check the connection and scan again."); return; }
+  }
+  const now = minutesNow();
+  const slots = cfg.slots.filter((s) => onNow(s, now)).map((s) => s[0]);
+  // No time on now: their badge and times, to pick from, as with a typed code.
+  if (!slots.length) {
+    try {
+      const r = await fetchByCode(c);
+      if (r.error) { ciMessage("That card isn't in this sheet. Ask your facilitator."); ci.timer = setTimeout(ciPicker, 6000); return; }
+      state.slots = new Set((r.data.row.slots || []).map(String));
+      visits = cleanVisits(r.data.visits);
+      ciTimes({ name: r.data.row.prompt, icon: r.data.row.icon });
+    } catch { ciMessage("That didn't work. Check the connection and scan again."); }
+    return;
+  }
+  try {
+    const data = await postJSON(api(), { action: 'checkin', key: teacherKey, code: c, slots });
+    if (keyRefused(data)) return;
+    if (!data || !data.ok) { ciMessage("That card isn't in this sheet. Ask your facilitator."); ci.timer = setTimeout(ciPicker, 6000); return; }
+    visits = cleanVisits(data.visits);
+    ciDone(data);
+  } catch {
+    ciMessage("That didn't work. Check the connection and scan again.");
+  }
+}
+// Tapped the wrong icon: back to everyone.
+$('ciNotMe').addEventListener('click', ciPicker);
+
+/* ==================================================================
+   START. Which page is this?
+     no sheet           what Registering Hours is, and the privacy statement
+     ?demo              the student page with sample prompts, saves nothing
+     ?s=SHEET           the student link: their page on a device that knows
+                        them, or the code box
+     ?s=SHEET&code=C    a student's phone link, from the QR on their page
+     ?s=SHEET&in        tablet mode, with the teacher key: registering hours
+     ?s=SHEET&team      the team board, with the teacher key
+     ?s=SHEET&board     the student board, if that sheet allows it
+   ================================================================== */
+async function start() {
+  const params = new URLSearchParams(location.search);
+  const parsed = sheetFromText(params.get('s'));
+
+  if (params.has('demo')) {
+    storeKey = 'soda-labtime-v3:demo';
+    useConfig(checkConfig(DEMO_CONFIG)); // same checks as a real sheet, so the demo can't drift
+    state.prompts = ['laser cutting', 'protection', 'soft'];
+    show('previewBar');
+    startForm();
+    return;
+  }
+  if (!parsed) { show('setup'); return; }
+
+  if (!PAGE.SCRIPT_URL) { show('broken'); return; }
+  sheet = parsed;
+  storeKey = 'soda-labtime-v3:' + sheet;
+
+  if (params.has('team') || params.has('key')) { startTeam(params.get('key')); return; }
+  if (params.has('board')) {
+    boardMode = 'student';
+    show('board');
+    const toStudent = $('toStudent');
+    toStudent.href = `${pageBase()}?s=${sheet}`;
+    toStudent.textContent = 'My page';
+    toStudent.hidden = false;
+    loadBoard();
+    keepBoardFresh();
+    return;
+  }
+  if (params.has('code')) { openByCode(params.get('code'), true); return; }
+  if (params.has('in')) { startTablet(); return; }
+
+  // A device that knows the student opens their page; any other asks for the code.
+  const draft = store.read();
+  const known = draft && cleanCode(draft.code);
+  if (known) openByCode(known, false);
+  else showGate();
+}
+start();
+})();
+</script>
+</body>
+</html>

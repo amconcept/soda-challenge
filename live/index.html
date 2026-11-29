@@ -12,7 +12,7 @@
 <style>
 /* ------------------------------------------------------------------
    LOOK
-   Same tokens as sodachallenge.org and Lab Time: seafoam wash, ink,
+   Same tokens as sodachallenge.org and Registering Hours: seafoam wash, ink,
    monospace body, VT323 for display. The map is the site's own "reach"
    map: a hairline coastline, no fill, no map service.
    ------------------------------------------------------------------ */
@@ -82,14 +82,14 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(2.8rem, 8vw, 
 </head>
 <body>
 <main class="page">
-  <p class="preview" id="previewBar" hidden>Preview with sample labs and icons. Nothing here is real.</p>
+  <p class="preview" id="previewBar" hidden>Preview with sample schools and icons. Nothing here is real.</p>
   <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Live</p>
   <h1>Working on projects today</h1>
-  <p class="intro">Each icon is a student who checked in at their lab today.</p>
+  <p class="intro">Each icon is a student who registered hours in a creative space today.</p>
 
   <div class="map-scroll" id="scroll">
     <div class="map" id="map">
-      <svg id="svg" role="img" aria-label="Map of SOD+A labs, with an icon for each student who checked in today">
+      <svg id="svg" role="img" aria-label="Map of SOD+A schools, with an icon for each student who registered hours today">
         <path class="land" id="land"></path>
       </svg>
       <div id="labs"></div>
@@ -99,18 +99,20 @@ h1 { font-family: var(--pixel); font-weight: 400; font-size: clamp(2.8rem, 8vw, 
 </main>
 
 <script src="world.js"></script>
+<!-- The palette and icon drawing, shared with Registering Hours. -->
+<script src="../shared/icons.js"></script>
 <script>
 (() => {
 'use strict';
 
 /* ==================================================================
-   SETTINGS FOR THIS PAGE. The labs come from SOD+A's Lab Time script:
-   every school in its Schools tab is a dot. Each school's own sheet
-   decides whether its check-ins show (Show on the SOD+A map, in its
-   Settings tab).
+   SETTINGS FOR THIS PAGE. The schools come from SOD+A's Registering
+   Hours script: every school in its Schools tab is a dot. Each school's
+   own sheet decides whether its hours show (Show on the SOD+A map, in
+   its Settings tab).
    ================================================================== */
 const PAGE = {
-  // SOD+A's Lab Time script, the same Web app URL as in lab-time/index.html.
+  // SOD+A's Registering Hours script, the same Web app URL as in hours/index.html.
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwAWQrKgwFZg5qmceNz-2kUF--JoXi1rd-tOlQxoh-nx8pk2THajCE1kKKr_xmenQOz/exec',
   REFRESH_MINUTES: 2,    // how often the map asks for today's icons
   ICON_PX: 28,           // icon size on screen
@@ -121,15 +123,8 @@ const PAGE = {
   PAD: 30,               // map units of breathing room around everything
 };
 
-/* Same palette, in the same order, as Lab Time (public/lab-time). An icon
-   is stored as one hex digit per pixel, an index into this list, so the
-   two lists must stay identical. */
-const PALETTE = [
-  null, // Risograph inks, as in Lab Time
-  '#1a1a1a', '#ffffff', '#f15060', '#ff6c2f', '#ffe800', '#00a95c', '#00838a',
-  '#3d5588', '#765ba7', '#ff48b0', '#bb8b41', '#ffb511', '#82d8d5', '#5ec8e5', '#9d7ad2',
-];
-const G = 12; // icon grid, as in Lab Time
+// The grid and the palette live in ../shared/icons.js, with Registering Hours.
+const { G, decode: decodeIcon, isBlank, cachedURL } = window.SODA_ICONS;
 
 /* ------------------------------------------------------------------
    PROJECTION. The coastline was projected with Natural Earth I, scaled
@@ -169,28 +164,10 @@ function viewBox(points) {
   return [x0, y0, w, h];
 }
 
-/* ------------------------------------------------------------------
-   Icons. Stored as 144 hex digits; drawn once into a 12 x 12 PNG and
-   scaled up by CSS with hard pixel edges.
-   ------------------------------------------------------------------ */
-const tiny = document.createElement('canvas');
-tiny.width = tiny.height = G;
-const tctx = tiny.getContext('2d');
-const iconCache = new Map();
-function iconURL(hex) {
-  if (iconCache.has(hex)) return iconCache.get(hex);
-  tctx.clearRect(0, 0, G, G);
-  for (let i = 0; i < G * G; i++) {
-    const v = parseInt(hex[i], 16);
-    if (!v || !PALETTE[v]) continue;
-    tctx.fillStyle = PALETTE[v];
-    tctx.fillRect(i % G, Math.floor(i / G), 1, 1);
-  }
-  const url = tiny.toDataURL('image/png');
-  iconCache.set(hex, url);
-  return url;
-}
-const okIcon = (h) => typeof h === 'string' && /^[0-9a-f]{144}$/.test(h) && !/^0+$/.test(h);
+// An icon worth showing: one the page can read, with something drawn.
+const okIcon = (h) => typeof h === 'string' && !isBlank(decodeIcon(h));
+const iconURL = (h) => cachedURL(h);
+
 
 /* ------------------------------------------------------------------
    Asking the script. One request, ?map=1, answers for every lab: its
@@ -302,7 +279,7 @@ $('labs').addEventListener('click', (e) => { const b = e.target.closest('.maker'
    ------------------------------------------------------------------ */
 function sampleIcon(rng) {
   // A plain shape filled with one colour and a few marks, roughly what a
-  // student makes from Lab Time's "Start me off". Not a generated creature.
+  // student makes from "Start me off". Not a generated creature.
   const C = (G - 1) / 2;
   const shapes = [
     (x, y) => { const d = Math.hypot(x - C, y - C); return d > 3.7 && d < 4.8; },
@@ -351,7 +328,7 @@ function place(list) {
 }
 async function refresh() {
   try { place(await fetchLabs()); }
-  catch { if (!schools.length) $('status').textContent = "Couldn't load the labs. Trying again in a moment."; }
+  catch { if (!schools.length) $('status').textContent = "Couldn't load the map. Trying again in a moment."; }
 }
 async function start() {
   const W = window.SODA_WORLD;
