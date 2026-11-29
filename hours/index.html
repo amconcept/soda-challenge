@@ -494,6 +494,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
        ============================================================ -->
   <section id="teach" hidden aria-labelledby="teachTitle">
     <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Teacher page</p>
+    <p class="intro" id="teachBackWrap" hidden><a class="linkish" id="teachBack" href="./">Back</a></p>
     <h1 id="teachTitle">Your group</h1>
     <p class="hint" id="teachMeta"></p>
     <div class="row" id="keyForm" hidden style="margin-top:1rem">
@@ -511,33 +512,48 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
          they change; codes come from the script. -->
     <div class="tab" id="tab-students" hidden>
       <h3>Set up prompts</h3>
+      <p class="intro" id="promptWhy">Prompts are how the SOD+A Challenge starts, and how a student is known. There are no names. Instead of a finished project, a prompt is the twist that points the work somewhere new: discover, experiment, then act with their school. Up to three prompts travel with the icon they draw, on this board and on the map. Two students can share a prompt. The icons tell them apart.</p>
+      <p class="hint">Want to use Rando Calrissian, or your own?</p>
+      <div class="row" role="group" aria-label="How to set prompts">
+        <button type="button" class="tool" id="promptRando" aria-pressed="false">Rando Calrissian</button>
+        <button type="button" class="tool" id="promptOwn" aria-pressed="false">Your own</button>
+      </div>
+
+      <div id="promptRandoBox" hidden>
+        <h3>From a Rando Calrissian report</h3>
+        <p class="hint">Choose a class report. It is read on this computer: names stay here, and only the prompts are added.</p>
+        <div class="row">
+          <label class="tool" for="importFile">Choose a report</label>
+          <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
+        </div>
+        <div id="importPreview" hidden>
+          <p class="hint" id="importSummary"></p>
+          <div class="import-list" id="importList"></div>
+          <div class="row">
+            <button type="button" class="btn fill" id="importGo">Add students</button>
+            <button type="button" class="tool" id="importCancel">Cancel</button>
+          </div>
+          <p class="error" id="importError" role="alert"></p>
+        </div>
+      </div>
+
+      <div id="promptOwnBox" hidden>
+        <h3>Your own</h3>
+        <p class="hint">Type up to three prompts for one student. The same words can go to another student. The icon they draw tells them apart.</p>
+        <div class="stu-row">
+          <span></span><span class="cc">new</span>
+          <input id="add1" list="dl0" placeholder="Prompt 1" aria-label="Prompt 1" autocomplete="off">
+          <input id="add2" list="dl1" placeholder="Prompt 2" aria-label="Prompt 2" autocomplete="off">
+          <input id="add3" list="dl2" placeholder="Prompt 3" aria-label="Prompt 3" autocomplete="off">
+          <button type="button" class="tool" id="addGo">Add</button>
+        </div>
+        <p class="error" id="addError" role="alert"></p>
+      </div>
+      <datalist id="dl0"></datalist><datalist id="dl1"></datalist><datalist id="dl2"></datalist>
+
+      <h3>Students</h3>
       <p class="hint" id="stuMeta"></p>
       <div id="stuList"></div>
-      <h3>Add a student</h3>
-      <div class="stu-row">
-        <span></span><span class="cc">new</span>
-        <input id="add1" list="dl0" placeholder="Prompt 1" aria-label="Prompt 1" autocomplete="off">
-        <input id="add2" list="dl1" placeholder="Prompt 2" aria-label="Prompt 2" autocomplete="off">
-        <input id="add3" list="dl2" placeholder="Prompt 3" aria-label="Prompt 3" autocomplete="off">
-        <button type="button" class="tool" id="addGo">Add</button>
-      </div>
-      <p class="error" id="addError" role="alert"></p>
-      <datalist id="dl0"></datalist><datalist id="dl1"></datalist><datalist id="dl2"></datalist>
-      <h3>Add students from Rando Calrissian</h3>
-      <p class="hint">Choose a class report. It is read on this computer: names stay here, and only the prompts are added.</p>
-      <div class="row">
-        <label class="tool" for="importFile">Choose a report</label>
-        <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
-      </div>
-      <div id="importPreview" hidden>
-        <p class="hint" id="importSummary"></p>
-        <div class="import-list" id="importList"></div>
-        <div class="row">
-          <button type="button" class="btn fill" id="importGo">Add students</button>
-          <button type="button" class="tool" id="importCancel">Cancel</button>
-        </div>
-        <p class="error" id="importError" role="alert"></p>
-      </div>
       <div class="row" id="handoutRow" hidden style="margin-top:10px">
         <button type="button" class="tool" id="handoutBtn">Who has which code · CSV</button>
         <span class="hint">Names and codes, saved to this computer only. Keep it private.</span>
@@ -565,6 +581,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
         <button type="button" class="tool" id="tagsBtn">Laser keytags · SVG</button>
       </div>
       <h3>Registering hours</h3>
+      <p class="hint" id="previewToolsNote" hidden>Printing, the board and settings stay on this computer in this preview. Tablet mode and the Google Sheet open from your teacher page, once your sheet is connected.</p>
       <p class="hint">Only in your creative space, or by you. Tablet mode opens signed in, on this device. On the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
       <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Tablet mode</a></div>
       <h3>Your Google Sheet</h3>
@@ -2213,6 +2230,21 @@ function showTab(t) {
   ['students', 'codes', 'schedule', 'settings'].forEach((k) => { $('tab-' + k).hidden = k !== t; });
 }
 document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function choosePromptSource(which) {
+  $('promptRando').setAttribute('aria-pressed', String(which === 'rando'));
+  $('promptOwn').setAttribute('aria-pressed', String(which === 'own'));
+  $('promptRandoBox').hidden = which !== 'rando';
+  $('promptOwnBox').hidden = which !== 'own';
+}
+$('promptRando').addEventListener('click', () => choosePromptSource('rando'));
+$('promptOwn').addEventListener('click', () => choosePromptSource('own'));
+function paintPreviewBoard() {
+  if (!promptPreview || !cfg) return;
+  renderBoard(teacherRows.map((r, i) => ({
+    id: r.id || r.code || 'p' + i, prompt: r.prompt, icon: r.icon || '', code: r.code,
+    checkbox: !!r.checkbox, slots: r.slots || [],
+  })), 'Preview. Nothing is saved.');
+}
 
 function renderTeacher(data) {
   hide('keyForm');
@@ -2265,7 +2297,7 @@ function renderStudents() {
     // Two taps to remove, so a slip doesn't take a student off the list.
     mark.addEventListener('click', async () => {
       if (mark.dataset.sure !== '1') { mark.dataset.sure = '1'; mark.textContent = 'Sure?'; setTimeout(() => { mark.dataset.sure = ''; mark.textContent = 'Remove'; }, 4000); return; }
-      if (promptPreview) { teacherRows = teacherRows.filter((x) => x !== r); renderStudents(); return; }
+      if (promptPreview) { teacherRows = teacherRows.filter((x) => x !== r); renderStudents(); paintPreviewBoard(); return; }
       mark.disabled = true;
       const d = await postJSON(api(), { action: 'removeStudent', key: teacherKey, code: r.code }).catch(() => null);
       if (d && d.ok) loadBoard(); else { mark.disabled = false; mark.textContent = 'Try again'; }
@@ -2282,6 +2314,7 @@ async function saveStudent(r, inputs, row) {
     r.prompt = r.parts.join(' + ');
     row.classList.add('ok');
     setTimeout(() => row.classList.remove('ok'), 1200);
+    paintPreviewBoard();
     return;
   }
   const d = await postJSON(api(), { action: 'saveStudent', key: teacherKey, code: r.code, prompts }).catch(() => null);
@@ -2303,10 +2336,12 @@ async function addOne() {
   $('addError').textContent = '';
   if (promptPreview) {
     const parts = prompts.filter(Boolean);
-    teacherRows.push({ code: previewCode(), parts, prompt: parts.join(' + '), icon: '' });
+    const code = previewCode();
+    teacherRows.push({ id: code, code, parts, prompt: parts.join(' + '), icon: sampleIcon(mulberry32(code.charCodeAt(0) + teacherRows.length)), slots: [], checkbox: false });
     ['add1', 'add2', 'add3'].forEach((id) => { $(id).value = ''; });
     $('add1').focus();
     renderStudents();
+    paintPreviewBoard();
     return;
   }
   $('addGo').disabled = true;
@@ -2376,6 +2411,20 @@ $('saveSettingsBtn').addEventListener('click', async () => {
   const status = $('settingsStatus');
   if (!days.length) { status.textContent = 'Pick at least one school day.'; return; }
   if (!slots.length) { status.textContent = 'Add at least one time slot.'; return; }
+  if (promptPreview) {
+    const next = checkConfig({
+      group: $('setGroup').value, weeks: $('setWeeks').value,
+      days: days.map((d) => [d.toLowerCase().slice(0, 3), d]),
+      slots: slots.map((s, i) => [String.fromCharCode(97 + i), s[0], s[1], s[2], -1]),
+      checkbox: $('setCheck').value, studentBoard: $('setBoard').checked, onMap: $('setMap').checked,
+      phases: [{ due: $('setDue1').value, lost: $('setLost1').value }, { due: $('setDue2').value, lost: $('setLost2').value }],
+    });
+    if (!next) { status.textContent = 'Add a name and a time for each slot.'; return; }
+    useConfig(next);
+    paintPreviewBoard();
+    status.textContent = 'Saved on this computer. Nothing was sent.';
+    return;
+  }
   status.textContent = 'Saving';
   $('saveSettingsBtn').disabled = true;
   const d = await postJSON(api(), {
@@ -2535,13 +2584,14 @@ $('importGo').addEventListener('click', async () => {
     });
     picked.forEach((st) => {
       const code = previewCode();
-      teacherRows.push({ code, parts: st.prompts, prompt: promptText(st.prompts), icon: '' });
+      teacherRows.push({ id: code, code, parts: st.prompts, prompt: promptText(st.prompts), icon: sampleIcon(mulberry32(code.charCodeAt(0))), slots: [], checkbox: false });
       handout.push({ name: st.name, code, prompt: promptText(st.prompts) });
     });
     if (handout.length) show('handoutRow');
     importing = null;
     hide('importPreview');
     renderStudents();
+    paintPreviewBoard();
     btn.disabled = false;
     return;
   }
@@ -2918,19 +2968,37 @@ $('ciNotMe').addEventListener('click', ciPicker);
    ================================================================== */
 function startPromptPreview() {
   promptPreview = true;
-  show('previewBar', 'teach', 'teachTabs', 'tab-students');
+  useConfig(checkConfig({ ...DEMO_CONFIG, onMap: true }));
+  show('previewBar', 'teach', 'teachBackWrap', 'teachTabs', 'previewToolsNote');
   $('previewBar').firstElementChild.textContent = 'Preview. Nothing is saved.';
   $('demoBoardBtn').hidden = true;
-  $('teachTitle').textContent = 'Set up prompts';
-  $('teachMeta').textContent = 'Each student has up to three. On your teacher page, this is written to your sheet.';
-  document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => { b.hidden = b.dataset.tab !== 'students'; });
+  $('teachBack').href = pageBase();
+  $('teachTitle').textContent = 'Your group';
+  $('teachMeta').textContent = 'Prompts, codes, the board and settings. Back returns to the start. Nothing here is saved.';
+  $('tab-schedule').appendChild($('board'));
+  show('board');
+  const link = `${pageBase()}?demo`;
+  $('studentLink').textContent = link;
+  $('studentLink').href = link;
+  $('tabletLink').removeAttribute('href');
+  $('sheetLink').removeAttribute('href');
+  document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => { b.hidden = false; });
   showTab('students');
+  const rng = mulberry32(4);
+  const pool = [...ALL_SLOT_IDS];
+  const pickSlots = () => pool.filter(() => rng() < 0.22);
   teacherRows = [
-    { code: 'K7P2QX', parts: ['laser cutting', 'protection', 'soft'], prompt: 'laser cutting + protection + soft', icon: '' },
-    { code: 'M4R8TN', parts: ['sewing', 'identity'], prompt: 'sewing + identity', icon: '' },
+    { id: 'p1', code: 'K7P2QX', parts: ['laser cutting', 'protection', 'soft'], prompt: 'laser cutting + protection + soft', icon: sampleIcon(rng), slots: pickSlots(), checkbox: false },
+    { id: 'p2', code: 'M4R8TN', parts: ['sewing', 'identity'], prompt: 'sewing + identity', icon: sampleIcon(rng), slots: pickSlots(), checkbox: true },
   ];
-  $('stuMeta').textContent = 'Change a prompt, or add a student. This preview stays on this computer.';
+  $('stuMeta').textContent = 'Change a prompt and it stays on this computer. The other tabs are the rest of the teacher page.';
   renderStudents();
+  renderSettings({
+    group: cfg.group, weeks: cfg.weeks, days: cfg.days.map((d) => d[1]),
+    slots: cfg.slots.map((s) => [s[1], s[2], s[3]]), phases: cfg.phases,
+    checkbox: cfg.checkbox, studentBoard: cfg.studentBoard, onMap: cfg.onMap,
+  });
+  paintPreviewBoard();
 }
 async function start() {
   const params = new URLSearchParams(location.search);
