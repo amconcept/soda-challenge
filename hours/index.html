@@ -523,16 +523,13 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
       </div>
       <h3 class="add-head">Add student prompts.</h3>
       <div class="row" role="group" aria-label="How to set prompts">
-        <button type="button" class="tool" id="promptRando" aria-pressed="false">Rando Export</button>
-        <button type="button" class="tool" id="promptOwn" aria-pressed="false">Your own</button>
-        <a class="tool" href="https://amconcept.github.io/promptMe/index.html" target="_blank" rel="noopener">Open Rando Calrissian</a>
-        <button type="button" class="tool" id="randoAboutBtn" aria-expanded="false">What is Rando Calrissian?</button>
+        <button type="button" class="tool" id="promptRando" aria-pressed="false">Load from Rando</button>
+        <button type="button" class="tool" id="promptOwn" aria-pressed="false">Add your own</button>
       </div>
-      <p class="intro" id="randoAbout" hidden style="margin-top:1rem">Rando Calrissian deals a different start to each student from lists you set. Save the class report and bring it back here. Names stay on this computer. Only the prompts are added.</p>
 
       <div id="promptRandoBox" hidden>
         <h3>From a Rando Calrissian report</h3>
-        <p class="hint">Choose a class report. It is read on this computer: names stay here, and only the prompts are added.</p>
+        <p class="hint">Choose the class report you saved from Rando.</p>
         <div class="row">
           <label class="tool" for="importFile">Choose a report</label>
           <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
@@ -549,8 +546,8 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
       </div>
 
       <div id="promptOwnBox" hidden>
-        <h3>Your own</h3>
-        <p class="hint">Type up to three prompts for one student. The same words can go to another student. The icon they draw tells them apart.</p>
+        <h3>Add your own</h3>
+        <p class="hint">Type up to three prompts per student. This, along with the student icons, is how they will be identified.</p>
         <div class="stu-row">
           <span></span><span class="cc">new</span>
           <input id="add1" list="dl0" placeholder="Prompt 1" aria-label="Prompt 1" autocomplete="off">
@@ -2249,11 +2246,6 @@ function choosePromptSource(which) {
 }
 $('promptRando').addEventListener('click', () => choosePromptSource('rando'));
 $('promptOwn').addEventListener('click', () => choosePromptSource('own'));
-$('randoAboutBtn').addEventListener('click', () => {
-  const open = $('randoAbout').hidden;
-  $('randoAbout').hidden = !open;
-  $('randoAboutBtn').setAttribute('aria-expanded', String(open));
-});
 function paintPreviewBoard() {
   if (!promptPreview || !cfg) return;
   renderBoard(teacherRows.map((r, i) => ({
@@ -2269,9 +2261,8 @@ function renderTeacher(data) {
   $('teachTitle').textContent = cfg.group || data.school || 'Your group';
   const waiting = teacherRows.filter((r) => isBlank(decodeIcon(r.icon))).length;
   $('teachMeta').textContent = '';
-  $('stuMeta').textContent = !teacherRows.length ? 'No students yet. Add them below, one at a time or from a Rando Calrissian report.'
-    : `${teacherRows.length} student${teacherRows.length === 1 ? '' : 's'}.` + (waiting ? ` ${waiting} still to draw their icon, so no keytag yet.` : '')
-      + ' Change a prompt and it saves.';
+  $('stuMeta').textContent = !teacherRows.length ? 'No students yet.'
+    : `${teacherRows.length} student${teacherRows.length === 1 ? '' : 's'}.` + (waiting ? ` ${waiting} still need to draw an icon.` : '');
   $('sheetLink').href = data.sheetUrl || '#';
   // Suggestions from the Prompts tab, if a report filled it.
   const pl = data.prompts && Array.isArray(data.prompts.lists) ? data.prompts.lists : [[], [], []];
@@ -3007,7 +2998,7 @@ function startPromptPreview() {
     { id: 'p1', code: 'K7P2QX', parts: ['laser cutting', 'protection', 'soft'], prompt: 'laser cutting + protection + soft', icon: sampleIcon(rng), slots: pickSlots(), checkbox: false },
     { id: 'p2', code: 'M4R8TN', parts: ['sewing', 'identity'], prompt: 'sewing + identity', icon: sampleIcon(rng), slots: pickSlots(), checkbox: true },
   ];
-  $('stuMeta').textContent = 'Change a prompt and it stays on this computer. The other tabs are the rest of the teacher page.';
+  $('stuMeta').textContent = `${teacherRows.length} student${teacherRows.length === 1 ? '' : 's'}.`;
   renderStudents();
   renderSettings({
     group: cfg.group, weeks: cfg.weeks, days: cfg.days.map((d) => d[1]),
