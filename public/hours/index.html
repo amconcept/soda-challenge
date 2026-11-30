@@ -80,6 +80,7 @@ h1 {
   font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
   padding: 9px 14px; cursor: pointer;
 }
+a.tool { color: inherit; text-decoration: none; display: inline-flex; align-items: center; }
 .tool:hover, .tool:focus-visible { outline: none; background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .tool[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
 
@@ -243,7 +244,35 @@ h1 {
   background: var(--peach); padding: 10px 16px; border-radius: 4px; margin-bottom: 2.4rem; font-size: 13px;
 }
 
-/* Team board (teacher view, opened with ?key=) */
+/* The teacher page. One place for the teacher: students, codes and the
+   tablet, who's in when, and settings, in four tabs. The sheet stays
+   underneath as the record, optional to open. */
+.tabs { margin: 1.6rem 0 1.4rem; flex-wrap: wrap; }
+.tab h3 { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 1.8rem 0 .5rem; }
+.tab h3.add-head { font-size: 13px; font-weight: 700; letter-spacing: .16em; margin: 2.8rem 0 1rem; }
+.tab > h3:first-child { margin-top: 0; }
+#teach .board { padding-top: 0; }
+#teach .board > .kicker, #teach .board > h1 { display: none; } /* the teacher page has its own heading */
+/* Students, one row each, edited in place and saved as they change. */
+.stu-row { display: grid; grid-template-columns: 34px 5.2em repeat(3, minmax(0, 1fr)) 6.5em; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.stu-row .ico { width: 30px; height: 30px; }
+.stu-row .cc { font-family: var(--pixel); font-size: 18px; letter-spacing: .05em; }
+.stu-row input { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--line); background: #fff; min-width: 0; }
+.stu-row .tool { padding: 6px 10px; font-size: 10px; }
+.stu-row.ok input { border-color: #00a95c; } /* saved: a moment of green */
+.stu-row.err input { border-color: #f15060; }
+@media (max-width: 720px) { .stu-row { grid-template-columns: 34px 5.2em 1fr; } .stu-row input:nth-of-type(n+2) { grid-column: 3; } }
+/* Settings as a form: fields, dropdowns, calendars, checkboxes. */
+.form-grid { display: grid; gap: 18px; max-width: 46em; }
+.form-grid label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.form-grid fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.form-grid legend { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 8px; }
+.form-grid select, .form-grid input[type=date], .form-grid input[type=number] { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--line); background: #fff; }
+.day-box { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.form-grid .sat { margin: 0; }
+.slot-edit { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 7.5em 2.4em; gap: 8px; width: 100%; }
+.slot-edit input, .slot-edit select { font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 4px; border: 1px solid var(--line); background: #fff; min-width: 0; }
+/* Who's in when: the grid, on the teacher page and the student board. */
 .board { margin-bottom: 2rem; }
 .board h1 { margin-bottom: .6rem; }
 .board-weeks .week { background: var(--lavender); }
@@ -300,6 +329,8 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
    the hours the schedule gives can be set against it. */
 .est-block { margin: .2rem 0 1.4rem; }
 .est-block .hint { font-size: 15px; line-height: 1.7; opacity: .86; max-width: 40em; }
+#s4hint { opacity: 1; color: var(--ink); }
+#s4hint strong { font-weight: 700; }
 .est-title { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 .3rem; }
 .est-row { display: flex; align-items: baseline; gap: 12px; }
 .est-input {
@@ -315,7 +346,15 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
 /* The code gate: the first thing a student sees on a device that doesn't
    know them yet. One box, one button. */
 .gate-row { margin-top: 1.6rem; }
-/* QR code or barcode, chosen on the team board before printing. */
+/* Add students: a Rando Calrissian report, checked here before anything is
+   sent. Names show on this screen only, faded, so the teacher can find
+   test runs and duplicates; they are never sent. */
+.import-list { max-height: 340px; overflow: auto; background: #fff; border-radius: 4px; padding: 4px 14px; margin: .8rem 0; }
+.import-row { display: grid; grid-template-columns: 22px minmax(6em, 10em) 1fr; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.import-row:last-child { border-bottom: 0; }
+.import-row .nm { opacity: .5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-row .why { font-size: 11px; opacity: .65; margin-left: 6px; }
+/* QR code or barcode, chosen on the teacher page before printing. */
 .seg { display: inline-flex; gap: 0; }
 .seg .tool { border-radius: 0; }
 .seg .tool:first-child { border-radius: 999px 0 0 999px; }
@@ -398,7 +437,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
 
   <div class="preview" id="previewBar" hidden>
     <span>Preview with sample times. Nothing is saved.</span>
-    <button type="button" class="linkish" id="demoBoardBtn">See the team board</button>
+    <button type="button" class="linkish" id="demoBoardBtn">See the board</button>
   </div>
 
   <!-- ============================================================
@@ -410,13 +449,15 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
     <header>
       <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Registering hours</p>
       <h1>Registering hours</h1>
-      <p class="intro">Students log the hours they spend on the SOD+A Challenge in creative spaces. Each has a code, an icon they draw and the prompts their teacher gave them. The hours they register light up the SOD+A map.</p>
-      <p class="intro" style="margin-top:1rem">Students: open the link your teacher gave you. Facilitators: your links are in the email from SOD+A, and at the top of your sheet's Settings tab.</p>
+      <p class="intro">Students log the hours they spend on the SOD+A Challenge in a Fab Lab, makerspace, design studio, or classroom. This tool gives each student a code, an icon they draw and the prompts they are using as part of the SOD+A Challenge. The hours they register working on the challenge light up the SOD+A map.</p>
+      <p class="intro" style="margin-top:1rem">Students: open the link your teacher gave you.</p>
+      <p class="intro" style="margin-top:1rem">Facilitators: set up prompts <a class="linkish" href="?prompts">here</a>, or open your teacher page from the email SOD+A sent you.</p>
+      <p class="intro" style="margin-top:1rem"><a class="linkish" href="?prompts">Set up prompts</a></p>
       <p class="intro" style="margin-top:1rem"><a class="linkish" href="?demo">See what students see</a></p>
     </header>
     <div class="privacy">
       <h3>Privacy</h3>
-      <p>Registering Hours connects SOD+A schools and creative spaces so the network feels alive. It uses no student names or personal information. Students are known only by an icon they draw and the prompts their teacher gives them. Everything is kept in the Google Sheet set up for each school. The SOD+A map shows only the icons and prompts of students who registered hours today, and only if their school chooses to share.</p>
+      <p>Registering Hours connects SOD+A schools and every Fab Lab, makerspace, design studio, or classroom where you make so the network feels alive. It uses no student names or personal information. Students are known only by an icon they draw and the prompts their teacher gives them. Everything is kept in the Google Sheet set up for each school. The SOD+A map shows only the icons and prompts of students who registered hours today, and only if their school chooses to share.</p>
     </div>
   </section>
 
@@ -449,47 +490,162 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
   </section>
 
   <!-- ============================================================
-       TEAM BOARD. Link code plus the teacher key from that sheet.
+       TEACHER PAGE (?s=SHEET&key=K from the email, then ?s=SHEET&team).
+       Alec: one place for the teacher, not a sheet and a board. The sheet
+       stays underneath as the record: anything changed here is written
+       there, and anything changed there shows here.
        ============================================================ -->
-  <section class="board" id="board" hidden aria-labelledby="boardTitle">
-    <p class="kicker" id="boardKicker">Team board</p>
-    <h1 id="boardTitle">Who's in when</h1>
-    <p class="hint" id="boardMeta"></p>
+  <section id="teach" hidden aria-labelledby="teachTitle">
+    <p class="kicker">SOD+A Challenge <span aria-hidden="true">·</span> Teacher page</p>
+    <p class="intro" id="teachBackWrap" hidden><a class="linkish" id="teachBack" href="./">Back</a></p>
+    <h1 id="teachTitle">Your group</h1>
+    <p class="hint" id="teachMeta"></p>
     <div class="row" id="keyForm" hidden style="margin-top:1rem">
       <input id="teamKey" class="text-input" type="text" placeholder="Teacher key" autocomplete="off" spellcheck="false" aria-label="Teacher key">
       <button type="button" class="btn fill" id="teamKeyGo">Open</button>
     </div>
-    <!-- The teacher's tools. Codes come from the sheet: add a student's row
-         with their prompts, refresh, and their code is here to print. -->
-    <div class="panel" id="teamTools" hidden>
-      <div>
-        <h3>Student link</h3>
-        <p class="hint">Give it to students: for their icon, times and hours.</p>
+    <nav class="seg tabs" id="teachTabs" hidden aria-label="Teacher page">
+      <button type="button" class="tool" data-tab="students" aria-pressed="true">Prompts</button>
+      <button type="button" class="tool" data-tab="codes" aria-pressed="false">Codes &amp; tablet</button>
+      <button type="button" class="tool" data-tab="schedule" aria-pressed="false">Who's in when</button>
+      <button type="button" class="tool" data-tab="settings" aria-pressed="false">Settings</button>
+    </nav>
+
+    <!-- Students: the roster. Prompts are edited in place and saved as
+         they change; codes come from the script. -->
+    <div class="tab" id="tab-students" hidden>
+      <h3>Set up prompts</h3>
+      <div id="promptWhy">
+        <p class="intro">A prompt challenges students to think in more than one direction. It unsticks an idea, and opens a playful discovery that can become a new skill.</p>
+        <p class="intro" style="margin-top:.8rem">A prompt can be specific, like the laser cutter, or abstract, like balance. We encourage three: one material, one technical, one abstract.</p>
+        <p class="intro" style="margin-top:.8rem">Can you make a video inspired by the use of paper, a laser cutter, and balance? Why not. Can the same prompts inspire a feature on a robot? Sure.</p>
+        <p class="intro" style="margin-top:.8rem">Students follow their interests. Prompts ask them to explore playfully, and to trust that something new can be learned and shared.</p>
+        <p class="intro" style="margin-top:.8rem">Use your own device, a bag of labels, or a spinning wheel. Or try <a class="linkish" href="https://amconcept.github.io/promptMe/index.html" target="_blank" rel="noopener">Rando Calrissian here</a>.</p>
+      </div>
+      <h3 class="add-head">Add student prompts.</h3>
+      <div class="row" role="group" aria-label="How to set prompts">
+        <button type="button" class="tool" id="promptRando" aria-pressed="false">Load from Rando</button>
+        <button type="button" class="tool" id="promptOwn" aria-pressed="false">Add your own</button>
+      </div>
+
+      <div id="promptRandoBox" hidden>
+        <h3>From a Rando Calrissian report</h3>
+        <p class="hint">Choose the class report you saved from Rando.</p>
         <div class="row">
-          <a class="linkbox" id="studentLink" target="_blank" rel="noopener"></a>
-          <button type="button" class="tool" data-copy-from="studentLink">Copy</button>
+          <label class="tool" for="importFile">Choose a report</label>
+          <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
+        </div>
+        <div id="importPreview" hidden>
+          <p class="hint" id="importSummary"></p>
+          <div class="import-list" id="importList"></div>
+          <div class="row">
+            <button type="button" class="btn fill" id="importGo">Add students</button>
+            <button type="button" class="tool" id="importCancel">Cancel</button>
+          </div>
+          <p class="error" id="importError" role="alert"></p>
         </div>
       </div>
-      <div>
-        <h3>Print</h3>
-        <p class="hint">Cards and keytags carry each student's code as a QR code or a barcode. Either scans; a 1D scanner reads barcodes only.</p>
-        <div class="row">
-          <span class="seg" role="group" aria-label="Code on cards and keytags">
-            <button type="button" class="tool" data-codetype="qr" aria-pressed="true">QR code</button>
-            <button type="button" class="tool" data-codetype="bar" aria-pressed="false">Barcode</button>
-          </span>
+
+      <div id="promptOwnBox" hidden>
+        <h3>Add your own</h3>
+        <p class="hint">Type up to three prompts per student. This, along with the student icons, is how they will be identified.</p>
+        <div class="stu-row">
+          <span></span><span class="cc">new</span>
+          <input id="add1" list="dl0" placeholder="Prompt 1" aria-label="Prompt 1" autocomplete="off">
+          <input id="add2" list="dl1" placeholder="Prompt 2" aria-label="Prompt 2" autocomplete="off">
+          <input id="add3" list="dl2" placeholder="Prompt 3" aria-label="Prompt 3" autocomplete="off">
+          <button type="button" class="tool" id="addGo">Add</button>
         </div>
-        <div class="row" style="margin-top:10px">
-          <button type="button" class="tool" id="printCardsBtn">Print code cards</button>
-          <button type="button" class="tool" id="tagsBtn">Laser keytags · SVG</button>
-        </div>
+        <p class="error" id="addError" role="alert"></p>
       </div>
-      <div>
-        <h3>Registering hours</h3>
-        <p class="hint">Only in your creative space, or by you. Tablet mode opens on this device, unlocked with your key: on the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
-        <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Tablet mode</a></div>
+      <datalist id="dl0"></datalist><datalist id="dl1"></datalist><datalist id="dl2"></datalist>
+
+      <h3>Students</h3>
+      <p class="hint" id="stuMeta"></p>
+      <div id="stuList"></div>
+      <div class="row" id="handoutRow" hidden style="margin-top:10px">
+        <button type="button" class="tool" id="handoutBtn">Who has which code · CSV</button>
+        <span class="hint">Names and codes, saved to this computer only. Keep it private.</span>
       </div>
     </div>
+
+    <!-- Codes and the tablet: the student link, printing, tablet mode. -->
+    <div class="tab" id="tab-codes" hidden>
+      <h3>Student link</h3>
+      <p class="hint">Give it to students: for their icon, times and hours.</p>
+      <div class="row">
+        <a class="linkbox" id="studentLink" target="_blank" rel="noopener"></a>
+        <button type="button" class="tool" data-copy-from="studentLink">Copy</button>
+      </div>
+      <h3>Print</h3>
+      <p class="hint">Code cards for everyone, to hand out first. Laser keytags once students have drawn their icon. Each carries the code as a QR code or a barcode; either scans, but a 1D scanner reads barcodes only.</p>
+      <div class="row">
+        <span class="seg" role="group" aria-label="Code on cards and keytags">
+          <button type="button" class="tool" data-codetype="qr" aria-pressed="true">QR code</button>
+          <button type="button" class="tool" data-codetype="bar" aria-pressed="false">Barcode</button>
+        </span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="tool" id="printCardsBtn">Print code cards</button>
+        <button type="button" class="tool" id="tagsBtn">Laser keytags · SVG</button>
+      </div>
+      <h3>Registering hours</h3>
+      <p class="hint" id="previewToolsNote" hidden>Printing, the board and settings stay on this computer in this preview. Tablet mode and the Google Sheet open from your teacher page, once your sheet is connected.</p>
+      <p class="hint">Only in your creative space, or by you. Tablet mode opens signed in, on this device. On the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
+      <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Tablet mode</a></div>
+      <h3>Your Google Sheet</h3>
+      <p class="hint">Everything is kept there. You never need to open it, but you can: changes there show here.</p>
+      <div class="row"><a class="tool" id="sheetLink" target="_blank" rel="noopener">Open the sheet</a></div>
+    </div>
+
+    <div class="tab" id="tab-schedule" hidden></div>
+
+    <!-- Settings: written to the sheet's Settings tab when saved. -->
+    <div class="tab" id="tab-settings" hidden>
+      <div class="form-grid">
+        <label class="f">Group name, as students see it <input id="setGroup" class="text-input" maxlength="60" autocomplete="off"></label>
+        <fieldset><legend>School days</legend><div id="setDays" class="row"></div></fieldset>
+        <label class="f">Timetable
+          <select id="setWeeks">
+            <option value="1">The same every week</option><option value="2">A 2-week rotation</option>
+            <option value="3">A 3-week rotation</option><option value="4">A 4-week rotation</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Time slots</legend>
+          <div id="setSlots" style="display:grid;gap:8px;width:100%"></div>
+          <button type="button" class="tool" id="addSlot">Add a time slot</button>
+          <p class="hint" style="margin:0;width:100%">Minutes per visit is what one visit counts for. Renaming a slot starts it empty for students.</p>
+        </fieldset>
+        <fieldset>
+          <legend>Phase 1 - Discovery</legend>
+          <label class="f">Due <input type="date" id="setDue1"></label>
+          <label class="f">School days lost before it <input type="number" id="setLost1" min="0" max="200" step="1"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Phase 2 - Action</legend>
+          <label class="f">Due <input type="date" id="setDue2"></label>
+          <label class="f">School days lost in it <input type="number" id="setLost2" min="0" max="200" step="1"></label>
+        </fieldset>
+        <label class="f">A yes-or-no question for students (optional) <input id="setCheck" class="text-input" maxlength="120" placeholder="Like: I would love to come in on some Saturdays" autocomplete="off"></label>
+        <label class="sat"><input type="checkbox" id="setBoard"><span>Students see the board: icons, prompts and times, never codes</span></label>
+        <label class="sat"><input type="checkbox" id="setMap"><span>Show on the SOD+A map: today's icons and prompts</span></label>
+      </div>
+      <div class="row" style="margin-top:1.4rem">
+        <button type="button" class="btn fill" id="saveSettingsBtn">Save settings</button>
+        <span class="status" id="settingsStatus" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WHO'S IN WHEN. The grid of times and icons: on the teacher page's
+       Who's in when tab, and as the student board (?s=SHEET&board).
+       ============================================================ -->
+  <section class="board" id="board" hidden aria-labelledby="boardTitle">
+    <p class="kicker" id="boardKicker">Registering hours</p>
+    <h1 id="boardTitle">Who's in when</h1>
+    <p class="hint" id="boardMeta"></p>
     <div class="weeks board-weeks" id="boardWeeks"></div>
     <div class="roster-block" id="todayBlock" hidden>
       <h3>Here today</h3>
@@ -510,7 +666,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
     </div>
   </section>
 
-  <!-- Code cards, laid out for printing from the team board. Only
+  <!-- Code cards, laid out for printing from the teacher page. Only
        this shows when printing. -->
   <section id="printArea" aria-hidden="true"></section>
 
@@ -610,7 +766,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
       <p class="intro"><strong>Pick the times you can commit to working in the lab, makerspace, or studio.</strong> Making takes time and that's a good thing! We question, we play, we test, we get more and more excited by learning. The SOD+A Challenge wants to show you how much fun it can be to spend time in these spaces with friends.</p>
       <p class="hint" style="margin-top:1.1rem">Carve out the time you need to make your projects. Tap each box to insert your icon. Stick to it.</p>
       <div class="est-block" id="estimateStep" hidden>
-        <p class="hint" id="s4hint">How many hours do you think you need to work on your creative experiments and projects for SOD+A Challenge?</p>
+        <p class="hint" id="s4hint"><strong>How many hours do you think you need to work on your creative experiments and projects for SOD+A Challenge?</strong></p>
         <div class="est-row">
           <input id="estimate" class="est-input" type="number" min="0.5" max="500" step="0.5" inputmode="decimal" aria-labelledby="s4hint">
           <span class="est-unit">hours</span>
@@ -707,7 +863,7 @@ const PAGE = {
     cornerMm: 3,          // rounded corners
     cutColor: '#ff0000',  // red hairline = cut line, the usual laser convention
     cutWidthMm: 0.025,    // about 0.001 inch, thin enough for most laser drivers to read as a cut
-    // The team board puts every keytag in one file, this many across.
+    // The teacher page puts every keytag in one file, this many across.
     // Fewer for a small laser bed.
     perRow: 5,
     gapMm: 4,             // between keytags
@@ -859,7 +1015,7 @@ function useConfig(c) {
   $('formKicker').textContent = kick;
   $('savedKicker').textContent = kick;
   $('ciKicker').textContent = kick;
-  $('boardKicker').textContent = (cfg.group ? cfg.group + ' · ' : '') + (boardMode === 'student' ? 'Registering hours' : 'Team board');
+  $('boardKicker').textContent = (cfg.group ? cfg.group + ' · ' : '') + 'Registering hours';
   $('checkText').textContent = cfg.checkbox;
   $('checkWrap').hidden = !cfg.checkbox;
   $('seeBoardWrap').hidden = !cfg.studentBoard;
@@ -1895,6 +2051,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 let teacherKey = null;
 let boardMode = 'teacher';
 let teacherRows = []; // the rows behind Print code cards and Laser keytags
+let promptPreview = false; // ?prompts: set up prompts on this computer, nothing saved
 let codeType = 'qr';  // QR code or barcode on cards and keytags, chosen before printing
 // The teacher key is kept on this device after the first time, and never
 // in the address bar, where a shared link or a screenshot would pass it on.
@@ -1910,7 +2067,7 @@ async function loadBoard() {
   try {
     const data = await request(api(student ? '&board=1' : '&key=' + encodeURIComponent(teacherKey)));
     if (!data || !data.ok) {
-      if (data && data.error === 'wrong-key') { saveKey(''); askKey("That key doesn't match the Teacher key in your Settings tab."); return; }
+      if (data && data.error === 'wrong-key') { saveKey(''); askKey("That link or key doesn't match the Teacher key in your sheet's Settings tab."); return; }
       meta.textContent = data && data.error === 'no-key-set' ? 'Add a teacher key in the Settings tab first.'
         : data && data.error === 'board-off' ? BOARD_CLOSED
         : "Couldn't load the board.";
@@ -1923,12 +2080,11 @@ async function loadBoard() {
     const rows = Array.isArray(data.rows) ? data.rows : [];
     teacherRows = student ? [] : rows
       .filter((r) => r && r.prompt && cleanCode(r.code))
-      .map((r) => ({ prompt: String(r.prompt).slice(0, 100), code: cleanCode(r.code), icon: String(r.icon || '') }))
+      .map((r) => ({ prompt: String(r.prompt).slice(0, 100), code: cleanCode(r.code), icon: String(r.icon || ''),
+        parts: (Array.isArray(r.parts) ? r.parts : []).map((x) => String(x).slice(0, 60)).slice(0, 3) }))
       .sort((a, b) => a.prompt.localeCompare(b.prompt));
-    $('teamTools').hidden = student;
-    const waiting = teacherRows.filter((r) => isBlank(decodeIcon(r.icon))).length;
-    renderBoard(rows, student ? '' : !teacherRows.length ? "Add students and their prompts in your sheet's Students tab, then Refresh."
-      : waiting ? `${waiting} still to draw their icon, so no keytag yet` : '', Array.isArray(data.today) ? data.today.map(String) : []);
+    if (!student) renderTeacher(data);
+    renderBoard(rows, '', Array.isArray(data.today) ? data.today.map(String) : []);
   } catch {
     meta.textContent = "Couldn't load the board. Check your connection.";
   }
@@ -2039,8 +2195,11 @@ document.querySelectorAll('[data-codetype]').forEach((b) => b.addEventListener('
 // The teacher's board: the key from this device, or asked for once.
 function startTeam(fromLink) {
   boardMode = 'teacher';
-  // An old ?key= link still works; the key moves out of the address bar.
+  // The email's link signs the teacher in: the key is kept on this device
+  // and taken out of the address bar, so a screenshot doesn't pass it on.
   if (fromLink) { saveKey(fromLink); history.replaceState(null, '', `${pageBase()}?s=${sheet}&team`); }
+  show('teach');
+  $('tab-schedule').appendChild($('board')); // Who's in when, as a tab
   show('board');
   const link = `${pageBase()}?s=${sheet}`;
   $('studentLink').textContent = link;
@@ -2056,8 +2215,8 @@ function startTeam(fromLink) {
   keepBoardFresh();
 }
 function askKey(message) {
-  $('boardMeta').textContent = message || 'Type the Teacher key from your Settings tab. This device remembers it.';
-  $('teamTools').hidden = true;
+  $('teachMeta').textContent = message || 'Open the teacher page link from your email, or type the Teacher key from your sheet. This device remembers it.';
+  hide('teachTabs', 'tab-students', 'tab-codes', 'tab-schedule', 'tab-settings');
   show('keyForm');
   $('teamKey').focus();
 }
@@ -2068,7 +2227,409 @@ function keyGo() {
   loadBoard();
 }
 $('teamKeyGo').addEventListener('click', keyGo);
+
+/* ------------------------------------------------------------------
+   TEACHER PAGE. Tabs, the students list and the settings form. Every
+   change is written to the school's sheet, which stays the record.
+   ------------------------------------------------------------------ */
+let teachTab = 'students';
+function showTab(t) {
+  teachTab = t;
+  document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  ['students', 'codes', 'schedule', 'settings'].forEach((k) => { $('tab-' + k).hidden = k !== t; });
+}
+document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function choosePromptSource(which) {
+  $('promptRando').setAttribute('aria-pressed', String(which === 'rando'));
+  $('promptOwn').setAttribute('aria-pressed', String(which === 'own'));
+  $('promptRandoBox').hidden = which !== 'rando';
+  $('promptOwnBox').hidden = which !== 'own';
+}
+$('promptRando').addEventListener('click', () => choosePromptSource('rando'));
+$('promptOwn').addEventListener('click', () => choosePromptSource('own'));
+function paintPreviewBoard() {
+  if (!promptPreview || !cfg) return;
+  renderBoard(teacherRows.map((r, i) => ({
+    id: r.id || r.code || 'p' + i, prompt: r.prompt, icon: r.icon || '', code: r.code,
+    checkbox: !!r.checkbox, slots: r.slots || [],
+  })), 'Preview. Nothing is saved.');
+}
+
+function renderTeacher(data) {
+  hide('keyForm');
+  show('teachTabs');
+  showTab(teachTab);
+  $('teachTitle').textContent = cfg.group || data.school || 'Your group';
+  const waiting = teacherRows.filter((r) => isBlank(decodeIcon(r.icon))).length;
+  $('teachMeta').textContent = '';
+  $('stuMeta').textContent = !teacherRows.length ? 'No students yet.'
+    : `${teacherRows.length} student${teacherRows.length === 1 ? '' : 's'}.` + (waiting ? ` ${waiting} still need to draw an icon.` : '');
+  $('sheetLink').href = data.sheetUrl || '#';
+  // Suggestions from the Prompts tab, if a report filled it.
+  const pl = data.prompts && Array.isArray(data.prompts.lists) ? data.prompts.lists : [[], [], []];
+  [0, 1, 2].forEach((k) => {
+    const dl = $('dl' + k);
+    dl.textContent = '';
+    (pl[k] || []).slice(0, 200).forEach((w) => { const o = document.createElement('option'); o.value = String(w).slice(0, 60); dl.appendChild(o); });
+  });
+  renderStudents();
+  if (data.settings) renderSettings(data.settings);
+}
+
+// Each student: icon, code, three prompts to edit, and Remove.
+function renderStudents() {
+  const list = $('stuList');
+  list.textContent = '';
+  for (const r of teacherRows) {
+    const row = document.createElement('div');
+    row.className = 'stu-row';
+    let face = avatar(r);
+    if (face.tagName !== 'IMG') { face = document.createElement('span'); face.className = 'ico blank'; }
+    const cc = document.createElement('span');
+    cc.className = 'cc';
+    cc.textContent = showCode(r.code);
+    const inputs = [0, 1, 2].map((k) => {
+      const i = document.createElement('input');
+      i.value = r.parts[k] || '';
+      i.setAttribute('list', 'dl' + k);
+      i.placeholder = 'Prompt ' + (k + 1);
+      i.setAttribute('aria-label', `Prompt ${k + 1} for ${showCode(r.code)}`);
+      i.maxLength = 60;
+      i.addEventListener('change', () => saveStudent(r, inputs, row));
+      return i;
+    });
+    const mark = document.createElement('button');
+    mark.type = 'button';
+    mark.className = 'tool';
+    mark.textContent = 'Remove';
+    // Two taps to remove, so a slip doesn't take a student off the list.
+    mark.addEventListener('click', async () => {
+      if (mark.dataset.sure !== '1') { mark.dataset.sure = '1'; mark.textContent = 'Sure?'; setTimeout(() => { mark.dataset.sure = ''; mark.textContent = 'Remove'; }, 4000); return; }
+      if (promptPreview) { teacherRows = teacherRows.filter((x) => x !== r); renderStudents(); paintPreviewBoard(); return; }
+      mark.disabled = true;
+      const d = await postJSON(api(), { action: 'removeStudent', key: teacherKey, code: r.code }).catch(() => null);
+      if (d && d.ok) loadBoard(); else { mark.disabled = false; mark.textContent = 'Try again'; }
+    });
+    row.append(face, cc, ...inputs, mark);
+    list.appendChild(row);
+  }
+}
+async function saveStudent(r, inputs, row) {
+  const prompts = inputs.map((i) => i.value.trim());
+  if (!prompts.some(Boolean)) { inputs[0].value = r.parts[0] || ''; return; } // a student keeps at least one prompt
+  if (promptPreview) {
+    r.parts = prompts.filter(Boolean);
+    r.prompt = r.parts.join(' + ');
+    row.classList.add('ok');
+    setTimeout(() => row.classList.remove('ok'), 1200);
+    paintPreviewBoard();
+    return;
+  }
+  const d = await postJSON(api(), { action: 'saveStudent', key: teacherKey, code: r.code, prompts }).catch(() => null);
+  const ok = !!(d && d.ok);
+  row.classList.add(ok ? 'ok' : 'err');
+  row.title = ok ? '' : "That didn't save. Change it again to retry.";
+  setTimeout(() => row.classList.remove('ok'), 1200);
+  if (ok) { row.classList.remove('err'); r.parts = prompts.filter(Boolean); r.prompt = d.prompt; }
+}
+function previewCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return c;
+}
+async function addOne() {
+  const prompts = ['add1', 'add2', 'add3'].map((id) => $(id).value.trim());
+  if (!prompts.some(Boolean)) { $('addError').textContent = 'Type at least one prompt.'; return; }
+  $('addError').textContent = '';
+  if (promptPreview) {
+    const parts = prompts.filter(Boolean);
+    const code = previewCode();
+    teacherRows.push({ id: code, code, parts, prompt: parts.join(' + '), icon: sampleIcon(mulberry32(code.charCodeAt(0) + teacherRows.length)), slots: [], checkbox: false });
+    ['add1', 'add2', 'add3'].forEach((id) => { $(id).value = ''; });
+    $('add1').focus();
+    renderStudents();
+    paintPreviewBoard();
+    return;
+  }
+  $('addGo').disabled = true;
+  const d = await postJSON(api(), { action: 'addStudents', key: teacherKey, rows: [prompts] }).catch(() => null);
+  $('addGo').disabled = false;
+  if (!d || !d.ok) { $('addError').textContent = "That didn't work. Try again."; return; }
+  ['add1', 'add2', 'add3'].forEach((id) => { $(id).value = ''; });
+  $('add1').focus();
+  loadBoard();
+}
+$('addGo').addEventListener('click', addOne);
+['add1', 'add2', 'add3'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') addOne(); }));
+
+// The settings form, from the sheet's Settings tab.
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MINUTES = ['15', '30', '45', '60', '75', '90', '120'];
+function renderSettings(st) {
+  $('setGroup').value = st.group || '';
+  $('setWeeks').value = String(st.weeks || 1);
+  // The usual days, plus any the school named its own way ("Day 1").
+  const have = (st.days || []).map(String);
+  const all = WEEKDAYS.concat(have.filter((d) => !WEEKDAYS.some((w) => w.toLowerCase() === d.toLowerCase())));
+  const box = $('setDays');
+  box.textContent = '';
+  for (const d of all) {
+    const l = document.createElement('label');
+    l.className = 'day-box';
+    const c = document.createElement('input');
+    c.type = 'checkbox';
+    c.value = d;
+    c.checked = have.some((h) => h.toLowerCase() === d.toLowerCase());
+    l.append(c, document.createTextNode(d));
+    box.appendChild(l);
+  }
+  $('setSlots').textContent = '';
+  (st.slots || []).forEach((sl) => addSlotRow(sl));
+  const ph = st.phases || [];
+  $('setDue1').value = (ph[0] && ph[0].due) || '';
+  $('setLost1').value = (ph[0] && ph[0].lost) || 0;
+  $('setDue2').value = (ph[1] && ph[1].due) || '';
+  $('setLost2').value = (ph[1] && ph[1].lost) || 0;
+  $('setCheck').value = st.checkbox || '';
+  $('setBoard').checked = !!st.studentBoard;
+  $('setMap').checked = !!st.onMap;
+}
+function addSlotRow(sl = ['', '', 45]) {
+  const row = document.createElement('div');
+  row.className = 'slot-edit';
+  const name = document.createElement('input');
+  name.value = sl[0] || ''; name.placeholder = 'Name, like Lunch'; name.maxLength = 40; name.setAttribute('aria-label', 'Time slot name');
+  const time = document.createElement('input');
+  time.value = sl[1] || ''; time.placeholder = 'Time, like 12:00 to 12:45'; time.maxLength = 40; time.setAttribute('aria-label', 'Time');
+  const min = document.createElement('select');
+  min.setAttribute('aria-label', 'Minutes per visit');
+  const want = String(sl[2] || 45);
+  MINUTES.forEach((m) => min.add(new Option(m + ' min', m, false, m === want)));
+  const del = document.createElement('button');
+  del.type = 'button'; del.className = 'tool'; del.textContent = '×'; del.setAttribute('aria-label', 'Remove this time slot');
+  del.addEventListener('click', () => row.remove());
+  row.append(name, time, min, del);
+  $('setSlots').appendChild(row);
+}
+$('addSlot').addEventListener('click', () => addSlotRow());
+$('saveSettingsBtn').addEventListener('click', async () => {
+  const slots = [...$('setSlots').children].map((r) => { const [n, t, m] = r.querySelectorAll('input, select'); return [n.value.trim(), t.value.trim(), m.value]; }).filter((x) => x[0]);
+  const days = [...$('setDays').querySelectorAll('input:checked')].map((c) => c.value);
+  const status = $('settingsStatus');
+  if (!days.length) { status.textContent = 'Pick at least one school day.'; return; }
+  if (!slots.length) { status.textContent = 'Add at least one time slot.'; return; }
+  if (promptPreview) {
+    const next = checkConfig({
+      group: $('setGroup').value, weeks: $('setWeeks').value,
+      days: days.map((d) => [d.toLowerCase().slice(0, 3), d]),
+      slots: slots.map((s, i) => [String.fromCharCode(97 + i), s[0], s[1], s[2], -1]),
+      checkbox: $('setCheck').value, studentBoard: $('setBoard').checked, onMap: $('setMap').checked,
+      phases: [{ due: $('setDue1').value, lost: $('setLost1').value }, { due: $('setDue2').value, lost: $('setLost2').value }],
+    });
+    if (!next) { status.textContent = 'Add a name and a time for each slot.'; return; }
+    useConfig(next);
+    paintPreviewBoard();
+    status.textContent = 'Saved on this computer. Nothing was sent.';
+    return;
+  }
+  status.textContent = 'Saving';
+  $('saveSettingsBtn').disabled = true;
+  const d = await postJSON(api(), {
+    action: 'saveSettings', key: teacherKey, group: $('setGroup').value, weeks: $('setWeeks').value, days, slots,
+    checkbox: $('setCheck').value, studentBoard: $('setBoard').checked, onMap: $('setMap').checked,
+    phases: [{ due: $('setDue1').value, lost: $('setLost1').value }, { due: $('setDue2').value, lost: $('setLost2').value }],
+  }).catch(() => null);
+  $('saveSettingsBtn').disabled = false;
+  status.textContent = d && d.ok ? 'Saved. Your sheet has the same settings.' : "That didn't save. Try again.";
+  if (d && d.ok) loadBoard();
+});
 $('teamKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') keyGo(); });
+
+/* ------------------------------------------------------------------
+   ADD STUDENTS from a Rando Calrissian report. The file is read here, in
+   the browser, and never uploaded. Its names are shown on this screen so
+   the teacher can untick test runs and duplicates, then dropped: only
+   each student's prompts are sent to the sheet. The codes come back in
+   the same order, so this computer alone can pair them with names, for
+   the teacher's private hand-out list. Names are never saved, here or
+   anywhere.
+   A class report holds the students ("=== STUDENTS WITH GENERATED
+   PROMPTS ===", a name, then "INCLUDES: air" lines) and, below, the
+   activity's prompt lists as CSV ("Category,INCLUDES,USES,EXPLORES").
+   The setup export holds only the lists. Either works.
+   ------------------------------------------------------------------ */
+let importing = null; // { students: [{ name, prompts, add, why }], labels, lists }
+let handout = [];     // [{ name, code, prompt }], this page only
+
+// One line of CSV, with "quoted, values".
+function csvRow(line) {
+  const out = [];
+  let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out.map((x) => x.trim());
+}
+function parseRando(text) {
+  const lines = String(text).replace(/\r/g, '').split('\n');
+  // The prompt lists, and their labels in order (INCLUDES, USES, EXPLORES).
+  let labels = [];
+  const lists = [[], [], []];
+  const head = lines.findIndex((l) => /^category\s*,/i.test(l.trim()));
+  if (head >= 0) {
+    labels = csvRow(lines[head]).slice(1, 4);
+    for (const l of lines.slice(head + 1)) {
+      if (!l.trim()) continue;
+      const r = csvRow(l);
+      for (let k = 0; k < 3; k++) {
+        const v = (r[k + 1] || '').slice(0, 60);
+        if (v && !lists[k].some((x) => x.toLowerCase() === v.toLowerCase())) lists[k].push(v);
+      }
+    }
+  }
+  // The students: a name, then its prompts, until a blank line.
+  const students = [];
+  const start = lines.findIndex((l) => /^=+\s*STUDENTS WITH GENERATED PROMPTS/i.test(l.trim()));
+  if (start >= 0) {
+    let cur = null;
+    for (const l of lines.slice(start + 1)) {
+      if (/^=+/.test(l.trim())) break;
+      if (!l.trim()) { cur = null; continue; }
+      const m = l.match(/^\s+([^:]+):\s*(.*)$/);
+      if (m && cur) cur.parts.push([m[1].trim().toUpperCase(), m[2].trim()]);
+      else if (!/^\s/.test(l)) { cur = { name: l.trim().slice(0, 60), parts: [] }; students.push(cur); }
+    }
+  }
+  const order = labels.length ? labels.map((x) => x.toUpperCase()) : (students[0] ? students[0].parts.map((p) => p[0]) : []);
+  return {
+    labels, lists,
+    students: students.map((st) => {
+      const byLabel = Object.fromEntries(st.parts);
+      const prompts = order.length ? order.map((lb) => byLabel[lb] || '') : st.parts.map((p) => p[1]);
+      return { name: st.name, prompts: prompts.map((x) => x.slice(0, 60)).filter(Boolean).slice(0, 3) };
+    }).filter((st) => st.prompts.length),
+  };
+}
+$('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = ''; // the same file can be picked again
+  if (!file) return;
+  const r = parseRando(await file.text());
+  if (!r.students.length && !r.lists.some((l) => l.length)) {
+    $('importSummary').textContent = "That doesn't look like a Rando Calrissian report.";
+    $('importList').textContent = '';
+    hide('importGo');
+    show('importPreview');
+    return;
+  }
+  // Already in the sheet, or a test run: unticked, with the reason.
+  const have = new Set(teacherRows.map((x) => x.prompt.toLowerCase()));
+  r.students.forEach((st) => {
+    const why = have.has(promptText(st.prompts).toLowerCase()) ? 'already in your sheet'
+      : /^(test|tester|run\s*\d+|demo)\b/i.test(st.name) ? 'looks like a test' : '';
+    Object.assign(st, { add: !why, why });
+  });
+  importing = r;
+  const list = $('importList');
+  list.textContent = '';
+  r.students.forEach((st) => {
+    const row = document.createElement('label');
+    row.className = 'import-row';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = st.add;
+    box.addEventListener('change', () => { st.add = box.checked; importCount(); });
+    const nm = document.createElement('span');
+    nm.className = 'nm';
+    nm.textContent = st.name;
+    const pr = document.createElement('span');
+    pr.textContent = promptText(st.prompts);
+    if (st.why) { const w = document.createElement('span'); w.className = 'why'; w.textContent = st.why; pr.appendChild(w); }
+    row.append(box, nm, pr);
+    list.appendChild(row);
+  });
+  list.hidden = !r.students.length;
+  show('importPreview', 'importGo');
+  $('importError').textContent = '';
+  importCount();
+});
+function importCount() {
+  const r = importing;
+  const n = r.students.filter((st) => st.add).length;
+  const words = r.lists.map((l) => l.length);
+  const parts = [];
+  if (r.students.length) parts.push(`${n} of ${r.students.length} students ticked. Names stay on this computer.`);
+  if (words.some(Boolean)) parts.push(`Prompt lists: ${words.map((w, k) => `${w} ${(r.labels[k] || 'prompt ' + (k + 1)).toLowerCase()}`).join(', ')}, as dropdowns in your sheet.`);
+  $('importSummary').textContent = parts.join(' ');
+  $('importGo').textContent = n ? `Add ${n} student${n === 1 ? '' : 's'}` : 'Add the prompt lists';
+  $('importGo').disabled = !n && !words.some(Boolean);
+}
+$('importCancel').addEventListener('click', () => { importing = null; hide('importPreview'); });
+$('importGo').addEventListener('click', async () => {
+  const r = importing;
+  if (!r) return;
+  const picked = r.students.filter((st) => st.add);
+  const btn = $('importGo');
+  btn.disabled = true;
+  $('importError').textContent = '';
+  if (promptPreview) {
+    [0, 1, 2].forEach((k) => {
+      const dl = $('dl' + k);
+      (r.lists[k] || []).slice(0, 200).forEach((w) => {
+        const o = document.createElement('option');
+        o.value = String(w).slice(0, 60);
+        dl.appendChild(o);
+      });
+    });
+    picked.forEach((st) => {
+      const code = previewCode();
+      teacherRows.push({ id: code, code, parts: st.prompts, prompt: promptText(st.prompts), icon: sampleIcon(mulberry32(code.charCodeAt(0))), slots: [], checkbox: false });
+      handout.push({ name: st.name, code, prompt: promptText(st.prompts) });
+    });
+    if (handout.length) show('handoutRow');
+    importing = null;
+    hide('importPreview');
+    renderStudents();
+    paintPreviewBoard();
+    btn.disabled = false;
+    return;
+  }
+  try {
+    if (r.lists.some((l) => l.length)) {
+      const d = await postJSON(api(), { action: 'setPrompts', key: teacherKey, labels: r.labels, lists: r.lists });
+      if (!d || !d.ok) throw new Error('lists');
+    }
+    if (picked.length) {
+      // Prompts only. The names never leave this page.
+      const d = await postJSON(api(), { action: 'addStudents', key: teacherKey, rows: picked.map((st) => st.prompts) });
+      if (!d || !d.ok || !Array.isArray(d.codes)) throw new Error('students');
+      handout = handout.concat(picked.map((st, i) => ({ name: st.name, code: cleanCode(d.codes[i]), prompt: promptText(st.prompts) })));
+      show('handoutRow');
+    }
+    importing = null;
+    hide('importPreview');
+    loadBoard();
+  } catch {
+    $('importError').textContent = "That didn't work. Check your connection and try again.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+// The teacher's private list, made on this computer: who to give which card.
+$('handoutBtn').addEventListener('click', () => {
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const lines = ['Name,Code,Prompts'].concat(handout.map((h) => [h.name, showCode(h.code), h.prompt].map(q).join(',')));
+  download(new Blob([lines.join('\n')], { type: 'text/csv' }), 'who-has-which-code-PRIVATE.csv');
+});
 
 document.querySelectorAll('[data-copy-from]').forEach((b) => b.addEventListener('click', () => {
   copyText($(b.dataset.copyFrom).textContent, b);
@@ -2176,7 +2737,7 @@ function ciBadge(img, nameEl, row) {
   if (blank) img.removeAttribute('src'); else img.src = cachedIconURL(row.icon);
 }
 
-// The key is shared with the team board on this device (savedKey), so
+// The key is shared with the teacher page on this device (savedKey), so
 // Tablet mode opened from the board goes straight in.
 function startTablet() {
   show('checkin');
@@ -2403,18 +2964,55 @@ $('ciNotMe').addEventListener('click', ciPicker);
 /* ==================================================================
    START. Which page is this?
      no sheet           what Registering Hours is, and the privacy statement
+     ?prompts           set up prompts, on this computer, nothing saved
      ?demo              the student page with sample prompts, saves nothing
      ?s=SHEET           the student link: their page on a device that knows
                         them, or the code box
      ?s=SHEET&code=C    a student's phone link, from the QR on their page
      ?s=SHEET&in        tablet mode, with the teacher key: registering hours
-     ?s=SHEET&team      the team board, with the teacher key
+     ?s=SHEET&key=K     the teacher page, from the email: signs in, then becomes &team
+     ?s=SHEET&team      the teacher page, on a device that is signed in
      ?s=SHEET&board     the student board, if that sheet allows it
    ================================================================== */
+function startPromptPreview() {
+  promptPreview = true;
+  useConfig(checkConfig({ ...DEMO_CONFIG, onMap: true }));
+  show('previewBar', 'teach', 'teachBackWrap', 'teachTabs', 'previewToolsNote');
+  $('previewBar').firstElementChild.textContent = 'Preview. Nothing is saved.';
+  $('demoBoardBtn').hidden = true;
+  $('teachBack').href = pageBase();
+  $('teachTitle').textContent = 'Your group';
+  $('teachMeta').textContent = 'Prompts, codes, the board and settings. Back returns to the start. Nothing here is saved.';
+  $('tab-schedule').appendChild($('board'));
+  show('board');
+  const link = `${pageBase()}?demo`;
+  $('studentLink').textContent = link;
+  $('studentLink').href = link;
+  $('tabletLink').removeAttribute('href');
+  $('sheetLink').removeAttribute('href');
+  document.querySelectorAll('#teachTabs [data-tab]').forEach((b) => { b.hidden = false; });
+  showTab('students');
+  const rng = mulberry32(4);
+  const pool = [...ALL_SLOT_IDS];
+  const pickSlots = () => pool.filter(() => rng() < 0.22);
+  teacherRows = [
+    { id: 'p1', code: 'K7P2QX', parts: ['laser cutting', 'protection', 'soft'], prompt: 'laser cutting + protection + soft', icon: sampleIcon(rng), slots: pickSlots(), checkbox: false },
+    { id: 'p2', code: 'M4R8TN', parts: ['sewing', 'identity'], prompt: 'sewing + identity', icon: sampleIcon(rng), slots: pickSlots(), checkbox: true },
+  ];
+  $('stuMeta').textContent = `${teacherRows.length} student${teacherRows.length === 1 ? '' : 's'}.`;
+  renderStudents();
+  renderSettings({
+    group: cfg.group, weeks: cfg.weeks, days: cfg.days.map((d) => d[1]),
+    slots: cfg.slots.map((s) => [s[1], s[2], s[3]]), phases: cfg.phases,
+    checkbox: cfg.checkbox, studentBoard: cfg.studentBoard, onMap: cfg.onMap,
+  });
+  paintPreviewBoard();
+}
 async function start() {
   const params = new URLSearchParams(location.search);
   const parsed = sheetFromText(params.get('s'));
 
+  if (params.has('prompts')) { startPromptPreview(); return; }
   if (params.has('demo')) {
     storeKey = 'soda-labtime-v3:demo';
     useConfig(checkConfig(DEMO_CONFIG)); // same checks as a real sheet, so the demo can't drift

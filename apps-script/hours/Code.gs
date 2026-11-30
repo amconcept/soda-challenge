@@ -43,6 +43,7 @@ const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const SETTINGS = 'Settings';
 const STUDENTS = 'Students';
 const OLD_ANSWERS = 'Answers'; // the tab's name before teachers set prompts
+const PROMPTS = 'Prompts';     // the school's prompt lists, one per cell, for dropdowns
 const VISITS = 'Visits';
 // Visit columns: short headers, short cells, with a note on each header
 // for anything more. Slots and ID are for the page, so they are hidden.
@@ -55,7 +56,7 @@ const VISIT_NOTES = ['The student\'s prompt.', 'Day of the check-in.', 'The time
 // Sheets with older, longer hints get these on their next load.
 const HINTS = {
   'student link': 'For students: icon, times, hours',
-  'team board': 'Yours. Asks for the teacher key',
+  'teacher page': 'Yours. Signs you in: keep it private',
   'group name': 'On the student page',
   'teacher key': 'Opens your team board',
   'weeks': '1 to 4, for a rotating timetable',
@@ -218,7 +219,8 @@ function addSchool() {
     SS = ss;
     setSetting_('Group name', name);
     const key = setSetting_('Teacher key', newCode_({}).toLowerCase());
-    studentsSheet_(readSettings_()); // ready for prompts to be pasted in
+    setSetting_('Teacher page', teacherLink_(ss, key));
+    studentsSheet_(readSettings_()); // ready for students
     const blank = ss.getSheetByName('Sheet1');
     if (blank) ss.deleteSheet(blank);
     if (email) ss.addEditor(email);
@@ -227,7 +229,7 @@ function addSchool() {
     if (email) MailApp.sendEmail({ to: email, subject: 'SOD+A Registering Hours for ' + name, body: welcome_(name, ss, key) });
     ui.alert('Added ' + name,
       (email ? 'The sheet is shared with ' + email + ' and the links are on their way.' : 'Share the sheet with the facilitator.') +
-      (lat === '' ? ' The city was not found, so type its latitude and longitude in the Schools tab.' : '') + '\n\n' + links_(ss).join('\n'),
+      (lat === '' ? ' The city was not found, so type its latitude and longitude in the Schools tab.' : '') + '\n\n' + links_(ss, key).join('\n'),
       ui.ButtonSet.OK);
   } catch (err) {
     if (String(err && err.message) !== 'cancelled') ui.alert('Could not add the school', String((err && err.message) || err), ui.ButtonSet.OK);
@@ -257,9 +259,11 @@ function addExistingSheet() {
     SS = ss;
     upgradeSettings_(); // the links rows, if the sheet is older than them
     if (!readSettings_().key) setSetting_('Teacher key', newCode_({}).toLowerCase());
+    const key = readSettings_().key;
+    setSetting_('Teacher page', teacherLink_(ss, key));
     const [lat, lon] = geocode_(city);
     schoolsTab_().appendRow([name, city, lat, lon, ss.getUrl(), '', new Date()]);
-    ui.alert('Added ' + name, links_(ss).join('\n') +
+    ui.alert('Added ' + name, links_(ss, key).join('\n') +
       (lat === '' ? '\n\nThe city was not found, so type its latitude and longitude in the Schools tab.' : ''), ui.ButtonSet.OK);
   } catch (err) {
     if (String(err && err.message) !== 'cancelled') ui.alert('Could not add the sheet', String((err && err.message) || err), ui.ButtonSet.OK);
@@ -276,11 +280,14 @@ function geocode_(city) {
   return ['', ''];
 }
 
-// The school's two links. The team board asks for the teacher key, and
-// opens tablet mode, where hours are registered.
+// The school's two links: the teacher page, where everything happens, and
+// the student link.
 const studentLink_ = (ss) => SITE + '?s=' + ss.getId();
-const boardLink_ = (ss) => SITE + '?s=' + ss.getId() + '&team';
-const links_ = (ss) => ['Sheet: ' + ss.getUrl(), 'Student link: ' + studentLink_(ss), 'Team board: ' + boardLink_(ss)];
+// The teacher page link carries the teacher key, so one click from the
+// email signs the teacher in (Alec's choice). The page keeps the key on
+// that device and takes it out of the address bar.
+const teacherLink_ = (ss, key) => SITE + '?s=' + ss.getId() + (key ? '&key=' + encodeURIComponent(key) : '&team');
+const links_ = (ss, key) => ['Your teacher page: ' + teacherLink_(ss, key), 'Student link: ' + studentLink_(ss), 'The sheet: ' + ss.getUrl()];
 
 function welcome_(name, ss, key) {
   return [
@@ -288,15 +295,17 @@ function welcome_(name, ss, key) {
     '',
     'Here is Registering Hours for ' + name + ', for the SOD+A Challenge. Students use it to log the hours they spend on the SOD+A Challenge in creative spaces.',
     '',
-    'Your sheet: ' + ss.getUrl(),
-    'Student link: ' + studentLink_(ss) + '  (for students: their icon, times and hours)',
-    'Your team board: ' + boardLink_(ss) + '  (teacher key: ' + key + ')',
+    'Your teacher page: ' + teacherLink_(ss, key),
+    'Everything is there: your students, their codes, printing, the lab tablet and your settings. The link signs you in, so keep it to yourself.',
     '',
-    '1. In the sheet\'s Settings tab, set your time slots and the phase dates.',
-    '2. In the Students tab, add one row per student with up to three prompts. You can paste them from a Rando Calrissian report.',
-    '3. Open your team board. Each student now has a code. Print code cards or laser keytags. Open Tablet mode on the lab tablet: students register their hours there, or you register them.',
+    'Student link: ' + studentLink_(ss),
+    'Give this one to your students.',
     '',
-    'No student names or personal information go in the sheet. Students are known only by an icon they draw and their prompts. The links are also at the top of your Settings tab.',
+    '1. Open your teacher page and check Settings: your time slots and the phase dates.',
+    '2. Add your students: from a Rando Calrissian class report, or type their prompts.',
+    '3. Print code cards, and open Tablet mode on the lab tablet. Students register their hours there.',
+    '',
+    'No student names or personal information are kept. Students are known only by an icon they draw and their prompts. Everything is stored in a Google Sheet shared with you (' + ss.getUrl() + '); you never need to open it, but you can.',
     '',
     'SOD+A Challenge',
   ].join('\n');
@@ -342,10 +351,13 @@ function doGet(e) {
       const lock = LockService.getScriptLock();
       if (lock.tryLock(5000)) { try { studentsSheet_(cfg); } finally { lock.releaseLock(); } }
     }
+    // The teacher page link in Settings follows the key, if the teacher changed it.
+    if (cfg.key && cfg.teacherPage !== teacherLink_(SS, cfg.key)) setSetting_('Teacher page', teacherLink_(SS, cfg.key));
+    const editable = editableSettings_(cfg); // before the group name falls back to the school's
     if (!cfg.group) cfg.group = SCHOOL.name;
     const pub = publicConfig_(cfg);
 
-    // Team board. Only with the teacher key from the Settings tab.
+    // The teacher page. Only with the teacher key from the Settings tab.
     if (p.key != null && p['in'] == null) {
       const refused = keyRefused_(p.key, cfg);
       if (refused) return json_({ ok: false, error: refused });
@@ -355,7 +367,8 @@ function doGet(e) {
       if (lock.tryLock(5000)) { try { giveCodes_(); } finally { lock.releaseLock(); } }
       const rows = readRows_();
       const here = inToday_();
-      return json_({ ok: true, config: pub, rows: rows, today: rows.filter((r) => here[r.id]).map((r) => r.id) });
+      return json_({ ok: true, config: pub, rows: rows, today: rows.filter((r) => here[r.id]).map((r) => r.id),
+        settings: editable, prompts: promptLists_(), sheetUrl: SS.getUrl(), school: SCHOOL.name });
     }
     // Student board. Only when the Settings tab says Yes.
     if (p.board != null) {
@@ -405,6 +418,15 @@ function doPost(e) {
     if (!openSchool_((e.parameter && e.parameter.s) || (body && body.s))) return json_({ ok: false, error: 'not-a-school' });
     const cfg = readSettings_();
     const sheet = studentsSheet_(cfg); // also converts an older tab
+    // From the team board, with the teacher key: students added from a
+    // Rando Calrissian report (prompts only; the page drops the names),
+    // and the report's prompt lists.
+    const teacher = { addStudents: addStudents_, setPrompts: setPrompts_, saveStudent: saveStudent_, removeStudent: removeStudent_, saveSettings: saveSettings_ };
+    if (body && teacher[body.action]) {
+      const refused = keyRefused_(body.key, cfg);
+      if (refused) return json_({ ok: false, error: refused });
+      return json_(teacher[body.action](body, sheet));
+    }
     if (body && body.action === 'checkin') {
       // Hours are registered only in person, in the creative space, or by
       // the teacher (Alec): a device the teacher unlocked with the key.
@@ -460,6 +482,7 @@ function settingsSheet_() {
   sh.getRange('B:B').setNumberFormat('@'); // plain text, so "8:15" stays "8:15"
   sh.getRange(1, 1, rows.length, 4).setValues(rows);
   dateCells_(sh);
+  choiceCells_(sh);
   sh.getRange('A1').setFontWeight('bold').setFontSize(13);
   sh.getRange(head, 1, 1, 3).setFontWeight('bold');
   // Column C holds hints for the settings (grey) and minutes for the
@@ -478,7 +501,7 @@ function settingsSheet_() {
 // still has them. Written by the script; the website doesn't read them.
 const linkRows_ = (ss) => [
   ['Student link', studentLink_(ss), hint_('Student link')],
-  ['Team board', boardLink_(ss), hint_('Team board')],
+  ['Teacher page', teacherLink_(ss, ''), hint_('Teacher page')], // the key goes in once there is one
 ];
 // Sets one setting by its label. Returns the value.
 function setSetting_(label, value) {
@@ -515,6 +538,12 @@ function upgradeSettings_() {
       sh.insertRowsBefore(2, 2);
       sh.getRange(2, 1, 2, 3).setValues(linkRows_(school_())).setFontWeight('normal');
       sh.getRange(2, 3, 2, 1).setFontColor('#777777');
+      values = sh.getDataRange().getDisplayValues();
+      labels = values.map((r) => String(r[0]).trim().toLowerCase());
+    }
+    // The team board became the teacher page.
+    if (labels.indexOf('team board') >= 0 && labels.indexOf('teacher page') < 0) {
+      sh.getRange(labels.indexOf('team board') + 1, 1).setValue('Teacher page');
       values = sh.getDataRange().getDisplayValues();
       labels = values.map((r) => String(r[0]).trim().toLowerCase());
     }
@@ -556,9 +585,23 @@ function upgradeSettings_() {
       minutesList_(sh, head);
     }
     dateCells_(sh);
+    choiceCells_(sh);
   } finally {
     lock.releaseLock();
   }
+}
+
+// Settings with a fixed set of answers are dropdowns, so nothing has to be
+// typed a particular way: Yes or No for the two switches, 1 to 4 weeks.
+const CHOICES = { 'students see the board': ['Yes', 'No'], 'show on the sod+a map': ['Yes', 'No'], 'weeks': ['1', '2', '3', '4'] };
+function choiceCells_(sh) {
+  const labels = sh.getDataRange().getDisplayValues().map((r) => String(r[0]).trim().toLowerCase());
+  Object.keys(CHOICES).forEach((label) => {
+    const at = labels.indexOf(label);
+    if (at < 0) return;
+    sh.getRange(at + 1, 2).setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(CHOICES[label], true).setAllowInvalid(false).setHelpText('Pick from the list.').build());
+  });
 }
 
 // Makes the due date cells into calendar cells. A date already typed as
@@ -604,7 +647,7 @@ function readSettings_() {
     if (hint_(label) && String(values[i][2]) !== hint_(label)) staleHints = true;
     if (DUE_LABELS.indexOf(label) >= 0 && formats[i][1] !== DATE_FORMAT) plainDates = true;
   }
-  const needsUpgrade = i < values.length && (staleHints || plainDates || !('student link' in map) ||
+  const needsUpgrade = i < values.length && (staleHints || plainDates || !('student link' in map) || !('teacher page' in map) ||
     ADDED_ROWS.some((r) => !(r[0].toLowerCase() in map)) || String(values[i][2]).trim().toLowerCase() !== SLOT_HEAD[2].toLowerCase());
 
   const slots = [];
@@ -645,6 +688,7 @@ function readSettings_() {
   return {
     group: String(map['group name'] || '').slice(0, 60),
     key: String(map['teacher key'] || '').trim(),
+    teacherPage: String(map['teacher page'] || ''), // the link in Settings, kept in step with the key
     weeks: weeks,
     days: days,
     slots: slots.length ? slots : DEFAULTS.slots.map((s) => [slotKey_(s[0], s[1]), s[0], s[1]].concat(slotTimes_(s[2], s[1]))),
@@ -826,6 +870,146 @@ function studentsSheet_(cfg) {
   return sh;
 }
 
+// A student's prompts from their three cells, however they were typed:
+// one per cell, or all in one cell separated by commas, semicolons, "+"
+// or new lines. Alec: a sheet that fails on the wrong format isn't simple
+// enough. Up to three, each kept short.
+function splitPrompts_(cells) {
+  return cells.map((c) => String(c == null ? '' : c).replace(/^'/, ''))
+    .join('\n').split(/[,;+|\n]+/).map((x) => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).slice(0, 3);
+}
+
+// Students added from the team board, from a Rando Calrissian report. The
+// page has dropped the names already: only prompts arrive, at most 200
+// students at a time. Returns their codes, in order, so the teacher's own
+// computer can match codes to names; nothing here ever sees a name.
+function addStudents_(d, sh) {
+  const rows = (Array.isArray(d.rows) ? d.rows : []).slice(0, 200)
+    .map((r) => splitPrompts_(Array.isArray(r) ? r.slice(0, 3) : [r]))
+    .filter((ps) => ps.length);
+  if (!rows.length) return { ok: false, error: 'no-students' };
+  const start = sh.getLastRow() + 1;
+  sh.getRange(start, 1, rows.length, FIXED.length).setValues(rows.map((ps) => {
+    const r = FIXED.map(() => '');
+    ps.forEach((x, k) => { r[COL.p1 - 1 + k] = safe_(x); });
+    return r;
+  }));
+  giveCodes_();
+  return { ok: true, codes: sh.getRange(start, COL.code, rows.length, 1).getValues().map((r) => cleanCode_(r[0])) };
+}
+
+// One student's prompts, changed on the teacher page. Found by code.
+function saveStudent_(d, sh) {
+  const row = readRows_().filter((r) => r.code === cleanCode_(d.code))[0];
+  if (!row) return { ok: false, error: 'unknown-code' };
+  const ps = splitPrompts_(Array.isArray(d.prompts) ? d.prompts.slice(0, 3) : []);
+  if (!ps.length) return { ok: false, error: 'prompt missing' };
+  sh.getRange(row.row, COL.p1, 1, 3).setValues([[0, 1, 2].map((k) => safe_(ps[k] || ''))]);
+  return { ok: true, prompt: ps.join(' + ') };
+}
+// A student taken off the list, from the teacher page. Their visits stay
+// in the Visits tab, so the school's hours still add up.
+function removeStudent_(d, sh) {
+  const row = readRows_().filter((r) => r.code === cleanCode_(d.code))[0];
+  if (!row) return { ok: false, error: 'unknown-code' };
+  sh.deleteRow(row.row);
+  return { ok: true };
+}
+
+// The settings the teacher page shows as a form, as they are in the sheet.
+function editableSettings_(cfg) {
+  return {
+    group: cfg.group, weeks: cfg.weeks, days: cfg.days.map((d) => d[1]), checkbox: cfg.checkbox,
+    studentBoard: cfg.studentBoard, onMap: cfg.onMap,
+    phases: cfg.phases.map((ph) => ({ due: ph.due, lost: ph.lost })),
+    slots: cfg.slots.map((s) => [s[1], s[2], s[3]]), // name, time, minutes
+  };
+}
+// The teacher page's form, written back to the Settings tab by label, so a
+// facilitator who prefers the sheet sees the same values there. Every
+// field is checked here: the page is public.
+function saveSettings_(d) {
+  const text = (v, n) => safe_(String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n));
+  setSetting_('Group name', text(d.group, 60));
+  setSetting_('Weeks', String(Math.max(1, Math.min(4, parseInt(d.weeks, 10) || 1))));
+  const days = (Array.isArray(d.days) ? d.days : []).map((x) => text(x, 12)).filter(Boolean).slice(0, 7);
+  if (days.length) setSetting_('Days', days.join(', '));
+  setSetting_('Checkbox question', text(d.checkbox, 120));
+  setSetting_('Students see the board', d.studentBoard ? 'Yes' : 'No');
+  setSetting_('Show on the SOD+A map', d.onMap ? 'Yes' : 'No');
+  const ph = Array.isArray(d.phases) ? d.phases : [];
+  [['Phase 1 due', 'School days lost before Phase 1'], ['Phase 2 due', 'School days lost in Phase 2']].forEach(([due, lost], i) => {
+    const x = ph[i] || {};
+    setSetting_(due, /^\d{4}-\d{2}-\d{2}$/.test(String(x.due)) ? String(x.due) : ''); // a date cell makes it a date
+    setSetting_(lost, String(Math.max(0, Math.min(200, Math.round(Number(x.lost) || 0)))));
+  });
+  // The time slots, rewritten under the Time slot heading. A renamed slot
+  // starts empty for students, as in the sheet.
+  const slots = (Array.isArray(d.slots) ? d.slots : []).map((x) => (Array.isArray(x) ? x : []))
+    .map((x) => [text(x[0], 40), text(x[1], 40), VISIT_MINUTES.indexOf(String(x[2])) >= 0 ? String(x[2]) : ''])
+    .filter((x) => x[0]).slice(0, 12);
+  if (slots.length) {
+    const sh = settingsSheet_();
+    const labels = sh.getDataRange().getDisplayValues().map((r) => String(r[0]).trim().toLowerCase());
+    const head = labels.indexOf(SLOT_HEAD[0].toLowerCase()) + 1;
+    if (head > 0) {
+      const n = Math.max(slots.length, sh.getLastRow() - head);
+      sh.getRange(head + 1, 1, n, 3).setValues(Array.from({ length: n }, (_, i) => slots[i] || ['', '', '']));
+    }
+  }
+  return { ok: true };
+}
+// The Prompts tab's lists, for suggestions on the teacher page.
+function promptLists_() {
+  const sh = school_().getSheetByName(PROMPTS);
+  if (!sh || sh.getLastRow() < 1) return null;
+  const v = sh.getDataRange().getDisplayValues();
+  return { labels: (v[0] || []).slice(0, 3), lists: [0, 1, 2].map((k) => v.slice(1).map((r) => String(r[k] || '').trim()).filter(Boolean)) };
+}
+
+// The prompt lists, one word or phrase per cell, in a Prompts tab: from a
+// Rando Calrissian setup, or typed there. The Students tab's prompt
+// columns offer them as dropdowns, so a facilitator picks rather than
+// types. Other words are still allowed, since a report's prompts don't
+// always match the current lists.
+function setPrompts_(d) {
+  const labels = [0, 1, 2].map((k) => String(((d.labels || [])[k]) || '').trim().slice(0, 30));
+  const lists = [0, 1, 2].map((k) => {
+    const seen = {};
+    return (Array.isArray((d.lists || [])[k]) ? d.lists[k] : []).map((x) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60))
+      .filter((x) => x && !seen[x.toLowerCase()] && (seen[x.toLowerCase()] = true)).slice(0, 200);
+  });
+  if (!lists.some((l) => l.length)) return { ok: false, error: 'no-prompts' };
+  const ss = school_();
+  const sh = ss.getSheetByName(PROMPTS) || ss.insertSheet(PROMPTS);
+  sh.clear();
+  const head = labels.map((l, k) => 'Prompt ' + (k + 1) + (l ? ' · ' + l : ''));
+  const n = Math.max.apply(null, lists.map((l) => l.length));
+  const rows = [head].concat(Array.from({ length: n }, (_, i) => lists.map((l) => safe_(l[i] || ''))));
+  sh.getRange(1, 1, rows.length, 3).setValues(rows);
+  sh.getRange(1, 1, 1, 3).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  [1, 2, 3].forEach((c) => sh.setColumnWidth(c, 200));
+  const st = ss.getSheetByName(STUDENTS);
+  if (st) head.forEach((h, k) => st.getRange(1, COL.p1 + k).setNote(h + '. Pick from the dropdown, or type your own.'));
+  promptDropdowns_();
+  return { ok: true, counts: lists.map((l) => l.length) };
+}
+function promptDropdowns_() {
+  const ss = school_();
+  const p = ss.getSheetByName(PROMPTS), st = ss.getSheetByName(STUDENTS);
+  if (!p || !st) return;
+  const rows = Math.max(1, st.getMaxRows() - 1);
+  [0, 1, 2].forEach((k) => {
+    const rule = SpreadsheetApp.newDataValidation()
+      .requireValueInRange(p.getRange(2, k + 1, Math.max(1, p.getMaxRows() - 1), 1), true)
+      .setAllowInvalid(true)
+      .setHelpText('From your Prompts tab, or type your own.')
+      .build();
+    st.getRange(2, COL.p1 + k, rows, 1).setDataValidation(rule);
+  });
+}
+
 // A code and an id for every row with a prompt that doesn't have them yet:
 // rows the facilitator has just typed or pasted. Codes are unique within
 // the school and never change once given. Call inside the script lock.
@@ -838,12 +1022,17 @@ function giveCodes_() {
   const ids = sh.getRange(2, COL.id, n, 1).getValues();
   const taken = {};
   codes.forEach((r) => { const k = cleanCode_(r[0]); if (k) taken[k] = true; });
-  let changed = false;
+  let changed = false, tidied = false;
   prompts.forEach((p, i) => {
     if (!p.some((x) => String(x).trim())) return;
+    // "air, embroidery, motion" in one cell becomes three cells.
+    const ps = splitPrompts_(p);
+    const tidy = [0, 1, 2].map((k) => ps[k] || '');
+    if (tidy.some((x, k) => x !== String(p[k]).replace(/^'/, '').trim())) { prompts[i] = tidy.map(safe_); tidied = true; }
     if (!cleanCode_(codes[i][0])) { codes[i][0] = newCode_(taken); taken[codes[i][0]] = true; changed = true; }
     if (!String(ids[i][0])) { ids[i][0] = Utilities.getUuid(); changed = true; }
   });
+  if (tidied) sh.getRange(2, COL.p1, n, 3).setValues(prompts);
   if (!changed) return;
   sh.getRange(2, COL.code, n, 1).setValues(codes);
   sh.getRange(2, COL.id, n, 1).setValues(ids);
@@ -968,7 +1157,7 @@ function readRows_() {
   const v = (r, col) => r[col - 1];
   return sh.getRange(2, 1, sh.getLastRow() - 1, FIXED.length).getValues()
     .map((r, i) => ({ r: r, row: i + 2 }))
-    .map((x) => Object.assign(x, { parts: [COL.p1, COL.p2, COL.p3].map((c) => String(v(x.r, c) || '').replace(/^'/, '').trim()).filter(Boolean) }))
+    .map((x) => Object.assign(x, { parts: splitPrompts_([COL.p1, COL.p2, COL.p3].map((c) => v(x.r, c))) }))
     // A row counts once it has a prompt and the code and id giveCodes_ adds.
     .filter((x) => x.parts.length && v(x.r, COL.id) && cleanCode_(v(x.r, COL.code)))
     .map((x) => ({
