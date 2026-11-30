@@ -569,6 +569,10 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
 
       <h3>Students</h3>
       <p class="hint" id="stuMeta"></p>
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn fill" id="saveChangesBtn">Save changes</button>
+        <span class="hint" id="saveChangesMsg"></span>
+      </div>
       <div id="stuList"></div>
       <div class="row" id="handoutRow" hidden style="margin-top:10px">
         <button type="button" class="tool" id="handoutBtn">Who has which code · CSV</button>
@@ -2368,6 +2372,36 @@ async function addOne() {
   loadBoard();
 }
 $('addGo').addEventListener('click', addOne);
+$('saveChangesBtn').addEventListener('click', async () => {
+  const students = [...$('stuList').querySelectorAll('.stu-row')].map((row, i) => ({
+    code: teacherRows[i] && teacherRows[i].code,
+    prompts: [...row.querySelectorAll('input')].map((el) => el.value.trim()),
+  })).filter((s) => s.code);
+  const msg = $('saveChangesMsg');
+  if (promptPreview) {
+    students.forEach((s) => {
+      const row = teacherRows.find((r) => r.code === s.code);
+      const parts = s.prompts.filter(Boolean);
+      if (!row || !parts.length) return;
+      row.parts = parts;
+      row.prompt = parts.join(' + ');
+    });
+    msg.textContent = 'Saved in this preview.';
+    return;
+  }
+  $('saveChangesBtn').disabled = true;
+  msg.textContent = 'Saving';
+  const d = await postJSON(api(), { action: 'saveChanges', key: teacherKey, students }).catch(() => null);
+  $('saveChangesBtn').disabled = false;
+  if (!d || !d.ok) {
+    msg.textContent = d && (d.error === 'code missing' || d.error === 'icon missing')
+      ? 'The sheet script needs the new version before icons can be redrawn.'
+      : "That didn't save. Try again.";
+    return;
+  }
+  msg.textContent = 'Saved. The sheet has these prompts, and each icon was drawn again.';
+  loadBoard();
+});
 ['add1', 'add2', 'add3'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') addOne(); }));
 
 // The settings form, from the sheet's Settings tab.
