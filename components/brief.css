@@ -327,7 +327,7 @@
 }
 
 .year-roll-strip > li {
-  flex: 0 0 9.6rem;
+  flex: 0 0 11.5rem;
   scroll-snap-align: start;
 }
 
@@ -348,7 +348,7 @@
   width: 100%;
   height: 4.7rem;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
   border-radius: 10px;
   box-shadow: 0 0 0 2px transparent;
 }
@@ -357,38 +357,67 @@
   box-shadow: 0 0 0 2px #0e0d0c;
 }
 
-.year-roll-card span {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  opacity: 0.86;
-}
-
 .year-roll-card:focus-visible {
   outline: 2px solid #0e0d0c;
   outline-offset: 3px;
 }
 
-.year-roll-open {
-  display: block;
-  width: 100%;
-  margin: 0.75rem 0 0;
+/* Full-screen enlarge. Click the scrim or Close, or press Escape. */
+.year-roll-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+}
+
+.year-roll-lightbox-scrim {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: color-mix(in srgb, #0e0d0c 72%, transparent);
   cursor: pointer;
 }
 
-.year-roll-open img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 14px;
+.year-roll-lightbox-stage {
+  position: relative;
+  z-index: 1;
+  width: min(96vw, 72rem);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-items: flex-end;
 }
 
-.year-roll-open:focus-visible {
-  outline: 2px solid #0e0d0c;
+.year-roll-lightbox-stage img {
+  display: block;
+  width: 100%;
+  max-height: calc(92vh - 2.8rem);
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #111;
+}
+
+.year-roll-lightbox-close {
+  margin: 0;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #0e0d0c;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.year-roll-lightbox-close:focus-visible {
+  outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
@@ -563,34 +592,47 @@
 .criteria-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.2rem;
+  gap: 2.4rem 1.15rem;
   max-width: 22rem;
   margin: 2.4rem auto 0;
+  align-items: stretch;
 }
 
 @media (min-width: 720px) {
   .criteria-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 46rem;
-    gap: 1.4rem;
+    gap: 2.6rem 1.3rem;
   }
 }
 
+/* Five cards: three across, then the last two centered under them. */
 @media (min-width: 1100px) {
   .criteria-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: 74rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 72rem;
   }
+
+  .criteria-card:nth-child(1) { grid-column: 1 / span 2; }
+  .criteria-card:nth-child(2) { grid-column: 3 / span 2; }
+  .criteria-card:nth-child(3) { grid-column: 5 / span 2; }
+  .criteria-card:nth-child(4) { grid-column: 2 / span 2; }
+  .criteria-card:nth-child(5) { grid-column: 4 / span 2; }
 }
 
 .criteria-card {
   display: block;
+  min-width: 0;
+  background: transparent;
+  line-height: 0;
 }
 
-.criteria-card img {
+.criteria-svg {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
+  overflow: visible;
+  background: transparent;
 }
 
 /* Middle sections stay as headings until someone opens one.

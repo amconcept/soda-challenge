@@ -71,13 +71,15 @@ export const copy = {
       title: "Connecting Students to the Challenge",
       pilot: "This pilot year, participation is by invite, or you can reach out using one of the forms on this page.",
       body: "Participating schools and labs have a facilitator, teacher, coach, or mentor to help a student group take part in the SOD+A Challenge, encouraging them to iterate, experiment, share, and document their creations and attempts on our global board. Participating schools and labs also help connect students to co-design opportunities where their newly discovered skills can be put into action to make a difference.",
-      // Strip of last year's boards. The heading was not supplied. See DESIGN_DECISIONS.md.
+      // Anonymous sample boards. No student names. See DESIGN_DECISIONS.md.
       examplesTitle: "From last year",
+      examplesOpen: "View sample board",
+      examplesClose: "Close",
       examples: [
-        { id: "bennett", name: "Bennett" },
-        { id: "sofia", name: "Sofia" },
-        { id: "theo", name: "Theo" },
-        { id: "abby", name: "Abby" },
+        { id: "sample-1" },
+        { id: "sample-2" },
+        { id: "sample-3" },
+        { id: "sample-4" },
       ],
     },
     // At a glance replaces the standalone cost paragraph. See DESIGN_DECISIONS.md.
@@ -151,6 +153,107 @@ export const copy = {
       title: "Show us what you can do",
       intro:
         "Each partner sets its own criteria. Meet them to earn that partner's certificate. One certificate earns Bronze, more than one earns Silver, and every partner's certificate earns Gold.",
+      // Order: SOD+A, microworlds, distributed, creative engineering, story driven.
+      cards: [
+        {
+          id: "soda",
+          banner: "ACHIEVEMENT",
+          badge: null,
+          points: [
+            {
+              label: "Shared criteria:",
+              text: "all partners agree that...",
+            },
+            {
+              label: "Iteration:",
+              text: "your work shows testing, shifting approaches, and improving through making.",
+            },
+            {
+              label: "Circularity:",
+              text: "your work shows sustainable choices that meet community needs and minimize waste.",
+            },
+          ],
+          levelsTitle: "Levels meet the criteria of...",
+          levels: [
+            { name: "BRONZE", detail: "1 partner" },
+            { name: "SILVER", detail: "2 or more partners" },
+            { name: "GOLD", detail: "every partner" },
+          ],
+          credit: [],
+        },
+        {
+          id: "microworlds",
+          banner: "CRITERIA",
+          badge: ["CREATING", "MICROWORLDS"],
+          points: [
+            {
+              label: "Play with constraints:",
+              text: "Show how your ideas have evolved from creative experimentation using the constraints you have been given as inspiration.",
+            },
+            {
+              label: "Break it down / build it up:",
+              text: "Break down a big idea into smaller experiments or use smaller experiments to inspire a bigger idea.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["LCC Fab Lab"],
+        },
+        {
+          id: "distributed",
+          banner: "CRITERIA",
+          badge: ["DISTRIBUTED", "DESIGN"],
+          points: [
+            {
+              label: "Fab Labs as research:",
+              text: "Show how you combined different technologies and digital fabrication tools in prototyping ideas that can be shared digitally.",
+            },
+            {
+              label: "Fully shareable + scalable:",
+              text: "Publish relevant files & details so others can remake, learn from, and adapt your work.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Fab Lab Barcelona"],
+        },
+        {
+          id: "engineering",
+          banner: "CRITERIA",
+          badge: ["CREATIVE", "ENGINEERING"],
+          points: [
+            {
+              label: "Problem finding:",
+              text: "Identify meaningful problems and opportunities for design by understanding the needs of people, communities, and the environment.",
+            },
+            {
+              label: "Make it count:",
+              text: "Transform your creative ideas into practical solutions by applying scientific and engineering principles, using observation, measurement, and evidence to evaluate their effectiveness.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Faculty of Engineering, McGill University"],
+        },
+        {
+          id: "story",
+          banner: "CRITERIA",
+          badge: ["STORY", "DRIVEN"],
+          points: [
+            {
+              label: "Make it personal:",
+              text: "Provide enough evidence about your creative learning process in order to reveal your unique voice as a maker / designer / artist.",
+            },
+            {
+              label: "Clarity of expression:",
+              text: "Provide compelling documentation (photos, video, artwork) + captions that show key relevant and creative decisions.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["OCAD University"],
+        },
+      ],
     },
     schedule: {
       kicker: "Schedule",
@@ -277,11 +380,13 @@ export const copy = {
       body: "Les écoles et labs participants ont un facilitateur, un enseignant, un coach ou un mentor pour aider un groupe d'élèves à prendre part au défi SOD+A, en les encourageant à itérer, expérimenter, partager et documenter leurs créations et leurs essais sur notre tableau global. Les écoles et labs participants aident aussi à relier les élèves à des occasions de co-conception où leurs compétences nouvellement découvertes peuvent être mises en action pour faire une différence.",
       // Machine draft, needs human review.
       examplesTitle: "L'an dernier",
+      examplesOpen: "Voir le tableau d'exemple",
+      examplesClose: "Fermer",
       examples: [
-        { id: "bennett", name: "Bennett" },
-        { id: "sofia", name: "Sofia" },
-        { id: "theo", name: "Theo" },
-        { id: "abby", name: "Abby" },
+        { id: "sample-1" },
+        { id: "sample-2" },
+        { id: "sample-3" },
+        { id: "sample-4" },
       ],
     },
     // Machine draft, needs human review.
@@ -358,6 +463,107 @@ export const copy = {
       // Machine draft, needs human review.
       intro:
         "Chaque partenaire fixe ses propres critères. Remplissez-les pour obtenir le certificat de ce partenaire. Un certificat donne le Bronze, plus d'un donne l'Argent, et les certificats de tous les partenaires donnent l'Or.",
+      // Machine draft, needs human review.
+      cards: [
+        {
+          id: "soda",
+          banner: "RÉUSSITE",
+          badge: null,
+          points: [
+            {
+              label: "Critères partagés :",
+              text: "tous les partenaires s'accordent pour dire que...",
+            },
+            {
+              label: "Itération :",
+              text: "votre travail montre des essais, des changements d'approche et une amélioration par le faire.",
+            },
+            {
+              label: "Circularité :",
+              text: "votre travail montre des choix durables qui répondent aux besoins de la communauté et réduisent le gaspillage.",
+            },
+          ],
+          levelsTitle: "Les niveaux répondent aux critères de...",
+          levels: [
+            { name: "BRONZE", detail: "1 partenaire" },
+            { name: "ARGENT", detail: "2 partenaires ou plus" },
+            { name: "OR", detail: "chaque partenaire" },
+          ],
+          credit: [],
+        },
+        {
+          id: "microworlds",
+          banner: "CRITÈRES",
+          badge: ["CRÉER", "MICROMONDES"],
+          points: [
+            {
+              label: "Jouez avec les contraintes :",
+              text: "Montrez comment vos idées ont évolué grâce à l'expérimentation créative, en prenant les contraintes qu'on vous a données comme inspiration.",
+            },
+            {
+              label: "Déconstruire / construire :",
+              text: "Décomposez une grande idée en expériences plus petites, ou utilisez de petites expériences pour inspirer une idée plus grande.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["LCC Fab Lab"],
+        },
+        {
+          id: "distributed",
+          banner: "CRITÈRES",
+          badge: ["DESIGN", "DISTRIBUÉ"],
+          points: [
+            {
+              label: "Les Fab Labs comme recherche :",
+              text: "Montrez comment vous avez combiné différentes technologies et outils de fabrication numérique pour prototyper des idées qui peuvent être partagées numériquement.",
+            },
+            {
+              label: "Entièrement partageable + évolutif :",
+              text: "Publiez les fichiers et les détails utiles pour que d'autres puissent refaire, apprendre et adapter votre travail.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Fab Lab Barcelona"],
+        },
+        {
+          id: "engineering",
+          banner: "CRITÈRES",
+          badge: ["INGÉNIERIE", "CRÉATIVE"],
+          points: [
+            {
+              label: "Trouver le problème :",
+              text: "Identifiez des problèmes et des occasions de design qui comptent, en comprenant les besoins des personnes, des communautés et de l'environnement.",
+            },
+            {
+              label: "Faites que ça compte :",
+              text: "Transformez vos idées créatives en solutions pratiques en appliquant des principes scientifiques et d'ingénierie, en vous servant de l'observation, de la mesure et des preuves pour en évaluer l'efficacité.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Faculté de génie, Université McGill"],
+        },
+        {
+          id: "story",
+          banner: "CRITÈRES",
+          badge: ["PORTÉ PAR", "LE RÉCIT"],
+          points: [
+            {
+              label: "Rendez-le personnel :",
+              text: "Apportez assez de traces de votre processus d'apprentissage créatif pour révéler votre voix unique de maker / designer / artiste.",
+            },
+            {
+              label: "Clarté d'expression :",
+              text: "Fournissez une documentation convaincante (photos, vidéo, œuvre) + des légendes qui montrent les décisions importantes et créatives.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["OCAD University"],
+        },
+      ],
     },
     schedule: {
       kicker: "Calendrier",
@@ -486,11 +692,13 @@ export const copy = {
       body: "Las escuelas y labs participantes cuentan con un facilitador, docente, coach o mentor para ayudar a un grupo de estudiantes a participar en el Reto SOD+A, animándolos a iterar, experimentar, compartir y documentar sus creaciones e intentos en nuestro tablero global. Las escuelas y labs participantes también ayudan a conectar a los estudiantes con oportunidades de co-diseño donde sus habilidades recién descubiertas pueden ponerse en acción para marcar una diferencia.",
       // Machine draft, needs human review.
       examplesTitle: "El año pasado",
+      examplesOpen: "Ver el tablero de ejemplo",
+      examplesClose: "Cerrar",
       examples: [
-        { id: "bennett", name: "Bennett" },
-        { id: "sofia", name: "Sofia" },
-        { id: "theo", name: "Theo" },
-        { id: "abby", name: "Abby" },
+        { id: "sample-1" },
+        { id: "sample-2" },
+        { id: "sample-3" },
+        { id: "sample-4" },
       ],
     },
     // Machine draft, needs human review.
@@ -567,6 +775,107 @@ export const copy = {
       // Machine draft, needs human review.
       intro:
         "Cada aliado fija sus propios criterios. Cúmplelos para ganar el certificado de ese aliado. Un certificado da Bronce, más de uno da Plata, y los certificados de todos los aliados dan Oro.",
+      // Machine draft, needs human review. Spanish partner is aliado.
+      cards: [
+        {
+          id: "soda",
+          banner: "LOGRO",
+          badge: null,
+          points: [
+            {
+              label: "Criterios compartidos:",
+              text: "todos los aliados coinciden en que...",
+            },
+            {
+              label: "Iteración:",
+              text: "tu trabajo muestra pruebas, cambios de enfoque y mejora a través del hacer.",
+            },
+            {
+              label: "Circularidad:",
+              text: "tu trabajo muestra decisiones sostenibles que responden a las necesidades de la comunidad y reducen el desperdicio.",
+            },
+          ],
+          levelsTitle: "Los niveles cumplen los criterios de...",
+          levels: [
+            { name: "BRONCE", detail: "1 aliado" },
+            { name: "PLATA", detail: "2 o más aliados" },
+            { name: "ORO", detail: "cada aliado" },
+          ],
+          credit: [],
+        },
+        {
+          id: "microworlds",
+          banner: "CRITERIOS",
+          badge: ["CREAR", "MICROMUNDOS"],
+          points: [
+            {
+              label: "Juega con las restricciones:",
+              text: "Muestra cómo tus ideas han evolucionado a partir de la experimentación creativa, usando las restricciones que te dieron como inspiración.",
+            },
+            {
+              label: "Descomponerlo / construirlo:",
+              text: "Divide una idea grande en experimentos más pequeños, o usa experimentos más pequeños para inspirar una idea más grande.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["LCC Fab Lab"],
+        },
+        {
+          id: "distributed",
+          banner: "CRITERIOS",
+          badge: ["DISEÑO", "DISTRIBUIDO"],
+          points: [
+            {
+              label: "Los Fab Labs como investigación:",
+              text: "Muestra cómo combinaste distintas tecnologías y herramientas de fabricación digital al prototipar ideas que se pueden compartir digitalmente.",
+            },
+            {
+              label: "Totalmente compartible + escalable:",
+              text: "Publica los archivos y detalles relevantes para que otras personas puedan rehacer, aprender y adaptar tu trabajo.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Fab Lab Barcelona"],
+        },
+        {
+          id: "engineering",
+          banner: "CRITERIOS",
+          badge: ["INGENIERÍA", "CREATIVA"],
+          points: [
+            {
+              label: "Encontrar el problema:",
+              text: "Identifica problemas y oportunidades de diseño que importen, al comprender las necesidades de las personas, las comunidades y el medio ambiente.",
+            },
+            {
+              label: "Haz que cuente:",
+              text: "Transforma tus ideas creativas en soluciones prácticas aplicando principios científicos y de ingeniería, y usa la observación, la medición y la evidencia para evaluar su eficacia.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["Facultad de Ingeniería, Universidad McGill"],
+        },
+        {
+          id: "story",
+          banner: "CRITERIOS",
+          badge: ["GUIADO POR", "LA HISTORIA"],
+          points: [
+            {
+              label: "Hazlo personal:",
+              text: "Aporta evidencia suficiente de tu proceso de aprendizaje creativo para revelar tu voz única como maker / diseñador/a / artista.",
+            },
+            {
+              label: "Claridad de expresión:",
+              text: "Ofrece documentación convincente (fotos, video, obra) + pies que muestren las decisiones relevantes y creativas.",
+            },
+          ],
+          levelsTitle: "",
+          levels: [],
+          credit: ["OCAD University"],
+        },
+      ],
     },
     schedule: {
       kicker: "Calendario",
