@@ -943,8 +943,13 @@ const showCode = (c) => (c ? c.slice(0, 3) + '-' + c.slice(3) : '');
 // (a keytag or card), or a phone link with &code= in it.
 function codeFrom(text) {
   const t = String(text || '');
-  const m = t.match(/[?&]code=([A-Za-z0-9]{6})/) || t.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^(?:SODA)?([A-Z0-9]{6})$/);
-  return m ? m[1].toUpperCase() : '';
+  // The phone link uses the hyphen, as in GH2-U2Q. A card still reads as
+  // SODA plus the six characters, with or without the hyphen.
+  const fromLink = t.match(/[?&]code=([A-Za-z0-9]{3}-?[A-Za-z0-9]{3})/i);
+  if (fromLink) return fromLink[1].replace(/-/g, '').toUpperCase();
+  const flat = t.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const m = flat.match(/(?:SODA)?([A-Z0-9]{6})$/);
+  return m ? m[1] : '';
 }
 
 // Links always name index.html. The website would open it without the
@@ -1712,7 +1717,7 @@ function markSaved(preview) {
 // The student's own link: their sheet and their code. Shown only to them,
 // as a QR code for their phone. Opening it loads their settings there,
 // then the code leaves the address bar.
-const myLink = () => `${pageBase()}?s=${sheet}&code=${state.code}`;
+const myLink = () => `${pageBase()}?s=${sheet}&code=${showCode(state.code)}`;
 function renderSaved(preview, withPhone) {
   $('savedName').textContent = promptText(state.prompts);
   // The preview shows a made-up code, so the card can be judged as it will look.
@@ -1855,6 +1860,8 @@ async function openByCode(raw, fromLink) {
     if (fromLink) $('phoneBlock').hidden = true; // already on their phone
   } catch {
     hide('loading');
+    $('brokenTitle').textContent = "Couldn't reach the sheet";
+    $('brokenText').textContent = 'The link opened. The sheet behind it did not answer. Ask your facilitator to check that this sheet is still connected.';
     show('broken');
   }
 }
@@ -2956,7 +2963,7 @@ document.addEventListener('keydown', (e) => {
   if (now - scanAt > 80) scanBuf = '';
   scanAt = now;
   if (e.key === 'Enter') {
-    const c = /SODA[A-Z0-9]{6}$|[?&]code=/i.test(scanBuf) ? codeFrom(scanBuf.replace(/^.*(SODA[A-Z0-9]{6})$/i, '$1')) : '';
+    const c = /SODA[A-Z0-9]{3}-?[A-Z0-9]{3}$|[?&]code=/i.test(scanBuf) ? codeFrom(scanBuf) : '';
     scanBuf = '';
     if (c) { e.preventDefault(); if (onGate) gateGo(c); else scanned(c); }
     return;
