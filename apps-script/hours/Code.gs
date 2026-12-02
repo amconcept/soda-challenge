@@ -293,19 +293,29 @@ function welcome_(name, ss, key) {
   return [
     'Hello,',
     '',
-    'Here is Registering Hours for ' + name + ', for the SOD+A Challenge. Students use it to log the hours they spend on the SOD+A Challenge in creative spaces.',
+    'Here is Registering Hours for ' + name + ', for the SOD+A Challenge.',
+    '',
+    'Students log the hours they spend on the challenge. You do not need a Google account to use the pages below. Nobody at the school signs in to Google.',
     '',
     'Your teacher page: ' + teacherLink_(ss, key),
-    'Everything is there: your students, their codes, printing, the lab tablet and your settings. The link signs you in, so keep it to yourself.',
+    'This is where you set up the group. Keep this link to yourself. It signs you in.',
     '',
     'Student link: ' + studentLink_(ss),
-    'Give this one to your students.',
+    'Give this to students. They draw an icon, see the prompts you gave them, and pick their times. They cannot register hours from this link.',
     '',
-    '1. Open your teacher page and check Settings: your time slots and the phase dates.',
-    '2. Add your students: from a Rando Calrissian class report, or type their prompts.',
-    '3. Print code cards, and open Tablet mode on the lab tablet. Students register their hours there.',
+    'How a student registers hours',
+    'Only in the lab, on a tablet you have opened.',
+    '1. On your teacher page, check Settings: the time slots and the phase dates.',
+    '2. Add each student with up to three prompts. Load them from a Rando Calrissian report, or type them.',
+    '3. Print a code card for each student.',
+    '4. On the lab tablet, open Student login from your teacher page. It asks for your teacher key once, then remembers it.',
+    '5. When a student is there, they tap their icon, type their code, or scan their card. They choose the times they are there for, and tap Register. The tablet returns to the icons for the next student.',
+    'A phone cannot register hours. You can register a student yourself, the same way, on your own device.',
     '',
-    'No student names or personal information are kept. Students are known only by an icon they draw and their prompts. Everything is stored in a Google Sheet shared with you (' + ss.getUrl() + '); you never need to open it, but you can.',
+    'What is stored',
+    'No student names. A student is an icon they draw, the prompts you gave them, and a code. The hours are kept with those.',
+    'All of that is in a Google Sheet held by SOD+A: ' + ss.getUrl(),
+    'You can open the sheet, and you do not have to. Opening it is the only step that needs a Google account. SOD+A\'s account can edit the sheet. That is how the pages save.',
     '',
     'SOD+A Challenge',
   ].join('\n');
@@ -387,8 +397,8 @@ function doGet(e) {
       return json_({ ok: true, config: pub, visits: readVisits_(row.id), id: row.id, code: row.code,
         row: { prompt: row.prompt, parts: row.parts, icon: row.icon, slots: row.slots, checkbox: row.checkbox, estimate: row.estimate } });
     }
-    // Tablet mode's picker: icons and prompts, with tokens instead of ids.
-    // Only with the teacher key, since tablet mode registers hours, and
+    // Student login's picker: icons and prompts, with tokens instead of ids.
+    // Only with the teacher key, since student login registers hours, and
     // icons only when the board is open to students, since they show the
     // group. Codes and keytags work either way.
     if (p['in'] != null) {
@@ -421,7 +431,7 @@ function doPost(e) {
     // From the team board, with the teacher key: students added from a
     // Rando Calrissian report (prompts only; the page drops the names),
     // and the report's prompt lists.
-    const teacher = { addStudents: addStudents_, setPrompts: setPrompts_, saveStudent: saveStudent_, removeStudent: removeStudent_, saveSettings: saveSettings_ };
+    const teacher = { addStudents: addStudents_, setPrompts: setPrompts_, saveStudent: saveStudent_, removeStudent: removeStudent_, saveSettings: saveSettings_, saveChanges: saveChanges_ };
     if (body && teacher[body.action]) {
       const refused = keyRefused_(body.key, cfg);
       if (refused) return json_({ ok: false, error: refused });
@@ -849,7 +859,7 @@ function studentsSheet_(cfg) {
         const id = String(get(r, c.id) || '');
         // The picture column held the pixels in one older version.
         const icon = /^[0-9a-f]{144,169}$/.test(String(get(r, c.icon))) ? String(get(r, c.icon)) : '';
-        return [''].concat(prompts.map(safe_), [cleanCode_(get(r, c.code)), planHours_(cfg, slots), est,
+        return [''].concat(prompts.map(safe_), [sheetCode_(cleanCode_(get(r, c.code))), planHours_(cfg, slots), est,
           id ? doneHours_(cfg, id, visits) : '', /yes|✓/i.test(String(get(r, c.box))) ? '✓' : '', get(r, c.updated),
           est ? (/2/.test(String(get(r, c.phase))) ? 2 : 1) : '', slots.join(','), icon, id]);
       }).filter((r) => r[1] || r[2] || r[3]);
@@ -896,6 +906,26 @@ function addStudents_(d, sh) {
   }));
   giveCodes_();
   return { ok: true, codes: sh.getRange(start, COL.code, rows.length, 1).getValues().map((r) => cleanCode_(r[0])) };
+}
+
+// The teacher page's Save changes. Writes the prompts on the page, then
+// redraws every icon picture from the pixels already stored, so a student
+// who redrew their icon shows up in the first column.
+function saveChanges_(d, sh) {
+  const byCode = {};
+  readRows_().forEach((r) => { byCode[r.code] = r; });
+  (Array.isArray(d.students) ? d.students : []).forEach((s) => {
+    const row = byCode[cleanCode_(s.code)];
+    if (!row) return;
+    const ps = splitPrompts_(Array.isArray(s.prompts) ? s.prompts.slice(0, 3) : []);
+    if (!ps.length) return;
+    sh.getRange(row.row, COL.p1, 1, 3).setValues([[0, 1, 2].map((k) => safe_(ps[k] || ''))]);
+  });
+  Object.keys(byCode).forEach((code) => {
+    const row = byCode[code];
+    if (row.icon) setPicture_(sh, row.row, row.icon);
+  });
+  return { ok: true };
 }
 
 // One student's prompts, changed on the teacher page. Found by code.
@@ -1029,12 +1059,15 @@ function giveCodes_() {
     const ps = splitPrompts_(p);
     const tidy = [0, 1, 2].map((k) => ps[k] || '');
     if (tidy.some((x, k) => x !== String(p[k]).replace(/^'/, '').trim())) { prompts[i] = tidy.map(safe_); tidied = true; }
-    if (!cleanCode_(codes[i][0])) { codes[i][0] = newCode_(taken); taken[codes[i][0]] = true; changed = true; }
+    if (!cleanCode_(codes[i][0])) { const c = newCode_(taken); taken[c] = true; codes[i][0] = sheetCode_(c); changed = true; }
     if (!String(ids[i][0])) { ids[i][0] = Utilities.getUuid(); changed = true; }
   });
+  // Codes given before the sheet showed the dash get it now.
+  codes.forEach((r) => { const k = cleanCode_(r[0]); if (k && r[0] !== sheetCode_(k)) { r[0] = sheetCode_(k); changed = true; } });
   if (tidied) sh.getRange(2, COL.p1, n, 3).setValues(prompts);
   if (!changed) return;
-  sh.getRange(2, COL.code, n, 1).setValues(codes);
+  // Plain text, so Sheets never reads a code as a date or a number.
+  sh.getRange(2, COL.code, n, 1).setNumberFormat('@').setValues(codes);
   sh.getRange(2, COL.id, n, 1).setValues(ids);
 }
 
@@ -1054,6 +1087,7 @@ function styleStudents_(sh, cfg) {
   sh.getRange(1, COL.plan, rows, COL.box - COL.plan + 1).setHorizontalAlignment('center');
   sh.getRange(2, COL.updated, Math.max(1, rows - 1), 1).setNumberFormat('mmm d');
   sh.getRange(1, COL.p1, rows, 3).setNumberFormat('@'); // prompts stay as typed
+  sh.getRange(1, COL.code, rows, 1).setNumberFormat('@'); // K7P-2QX stays as written
   [[COL.pic, 36], [COL.p1, 150], [COL.p2, 150], [COL.p3, 150], [COL.code, 80], [COL.plan, 76], [COL.est, 84], [COL.done, 64], [COL.box, 36], [COL.updated, 70]]
     .forEach(([col, w]) => sh.setColumnWidth(col, w));
 }
@@ -1065,8 +1099,13 @@ function setPicture_(sh, row, hex) {
   try {
     const src = iconHex_(hex);
     if (!src) return;
+    const cell = sh.getRange(row, COL.pic);
+    // Sheets keeps the first image in a cell. Clear it or a redrawn icon
+    // never replaces the picture, even though the pixels were saved.
+    cell.clearContent();
+    SpreadsheetApp.flush();
     const img = SpreadsheetApp.newCellImage().setSourceUrl(iconDataUrl_(src, 4)).setAltTextTitle('Icon').build();
-    sh.getRange(row, COL.pic).setValue(img);
+    cell.setValue(img);
     sh.setRowHeight(row, 30);
   } catch (err) { /* the row is saved; only the picture is missing */ }
 }
@@ -1236,7 +1275,7 @@ function token_(id) {
 }
 
 // Registering hours: who, and which of today's times. By code, or by token
-// from tablet mode's picker. Called only once the teacher key is checked.
+// from student login's picker. Called only once the teacher key is checked.
 // A time already registered today is not counted twice.
 function checkIn_(d, cfg) {
   const rows = readRows_();
@@ -1310,9 +1349,11 @@ function publicError_(err) {
   return 'server';
 }
 
-// Codes. Stored as six characters ("K7P2QX"), shown with a dash
-// ("K7P-2QX"). Typed codes are read without dashes or spaces, any case.
+// Codes. The sheet shows them with a dash, as the cards do: "K7P-2QX".
+// Everything else compares the six characters, so a code is read with or
+// without the dash or spaces, in any case.
 const cleanCode_ = (v) => { const t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{6}$/.test(t) ? t : ''; };
+const sheetCode_ = (c) => (c ? c.slice(0, 3) + '-' + c.slice(3) : '');
 function newCode_(taken) {
   for (;;) {
     let c = '';

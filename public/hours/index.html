@@ -246,8 +246,8 @@ a.tool { color: inherit; text-decoration: none; display: inline-flex; align-item
   background: var(--peach); padding: 10px 16px; border-radius: 4px; margin-bottom: 2.4rem; font-size: 13px;
 }
 
-/* The teacher page. One place for the teacher: students, codes and the
-   tablet, who's in when, and settings, in four tabs. The sheet stays
+/* The teacher page. One place for the teacher: students, codes and
+   student login, who's in when, and settings, in four tabs. The sheet stays
    underneath as the record, optional to open. */
 .tabs { margin: 1.6rem 0 1.4rem; flex-wrap: wrap; }
 .tab h3 { font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; margin: 1.8rem 0 .5rem; }
@@ -508,7 +508,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
     </div>
     <nav class="seg tabs" id="teachTabs" hidden aria-label="Teacher page">
       <button type="button" class="tool" data-tab="students" aria-pressed="true">Prompts</button>
-      <button type="button" class="tool" data-tab="codes" aria-pressed="false">Codes &amp; tablet</button>
+      <button type="button" class="tool" data-tab="codes" aria-pressed="false">Codes &amp; login</button>
       <button type="button" class="tool" data-tab="schedule" aria-pressed="false">Who's in when</button>
       <button type="button" class="tool" data-tab="settings" aria-pressed="false">Settings</button>
     </nav>
@@ -569,6 +569,10 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
 
       <h3>Students</h3>
       <p class="hint" id="stuMeta"></p>
+      <div class="row" style="margin-bottom:12px">
+        <button type="button" class="btn fill" id="saveChangesBtn">Save changes</button>
+        <span class="hint" id="saveChangesMsg"></span>
+      </div>
       <div id="stuList"></div>
       <div class="row" id="handoutRow" hidden style="margin-top:10px">
         <button type="button" class="tool" id="handoutBtn">Who has which code · CSV</button>
@@ -576,7 +580,7 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
       </div>
     </div>
 
-    <!-- Codes and the tablet: the student link, printing, tablet mode. -->
+    <!-- Codes and login: the student link, printing, Student login. -->
     <div class="tab" id="tab-codes" hidden>
       <h3>Student link</h3>
       <p class="hint">Give it to students: for their icon, times and hours.</p>
@@ -596,10 +600,16 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
         <button type="button" class="tool" id="printCardsBtn">Print code cards</button>
         <button type="button" class="tool" id="tagsBtn">Laser keytags · SVG</button>
       </div>
+      <h3>Miro board</h3>
+      <p class="hint">Every student's icon and prompts as a picture, all in one zip. No codes or names, so they are safe on a shared board. Unzip, then drag the pictures onto Miro.</p>
+      <div class="row">
+        <button type="button" class="tool" id="badgesBtn">Miro badges · ZIP</button>
+        <span class="hint" id="badgesMsg" style="margin:0 0 0 10px"></span>
+      </div>
       <h3>Registering hours</h3>
-      <p class="hint" id="previewToolsNote" hidden>Printing, the board and settings stay on this computer in this preview. Tablet mode and the Google Sheet open from your teacher page, once your sheet is connected.</p>
-      <p class="hint">Only in your creative space, or by you. Tablet mode opens signed in, on this device. On the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
-      <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Tablet mode</a></div>
+      <p class="hint" id="previewToolsNote" hidden>Printing, the board and settings stay on this computer in this preview. Student login and the Google Sheet open from your teacher page, once your sheet is connected.</p>
+      <p class="hint">Only in your creative space, or by you. Student login opens signed in, on this device. On the lab tablet, students tap their icon, type their code or scan their keytag. On your own device, it is how you register a student yourself.</p>
+      <div class="row"><a class="tool" id="tabletLink" target="_blank" rel="noopener">Student login</a></div>
       <h3>Your Google Sheet</h3>
       <p class="hint">Everything is kept there. You never need to open it, but you can: changes there show here.</p>
       <div class="row"><a class="tool" id="sheetLink" target="_blank" rel="noopener">Open the sheet</a></div>
@@ -678,16 +688,16 @@ a.tool { text-decoration: none; display: inline-flex; align-items: center; }
   <section id="printArea" aria-hidden="true"></section>
 
   <!-- ============================================================
-       REGISTER HOURS. Tablet mode, unlocked with the teacher key: the
+       REGISTER HOURS. Student login, unlocked with the teacher key: the
        lab tablet, or the teacher's own device. Students tap their icon,
        type their code or scan their keytag.
        ============================================================ -->
   <section id="checkin" hidden aria-labelledby="ciTitle">
     <p class="kicker" id="ciKicker"></p>
     <h1 id="ciTitle">Register your hours</h1>
-    <!-- Tablet mode opens with the teacher key, once per device. -->
+    <!-- Student login opens with the teacher key, once per device. -->
     <div id="ciKeyRow" hidden>
-      <p class="intro">Tablet mode opens with the Teacher key from the Settings tab. This device remembers it.</p>
+      <p class="intro">Student login opens with the Teacher key from the Settings tab. This device remembers it.</p>
       <div class="row" style="margin-top:1rem">
         <input id="ciKey" class="text-input" type="text" placeholder="Teacher key" autocomplete="off" spellcheck="false" aria-label="Teacher key">
         <button type="button" class="btn fill" id="ciKeyGo">Open</button>
@@ -939,8 +949,13 @@ const showCode = (c) => (c ? c.slice(0, 3) + '-' + c.slice(3) : '');
 // (a keytag or card), or a phone link with &code= in it.
 function codeFrom(text) {
   const t = String(text || '');
-  const m = t.match(/[?&]code=([A-Za-z0-9]{6})/) || t.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^(?:SODA)?([A-Z0-9]{6})$/);
-  return m ? m[1].toUpperCase() : '';
+  // The phone link uses the hyphen, as in GH2-U2Q. A card still reads as
+  // SODA plus the six characters, with or without the hyphen.
+  const fromLink = t.match(/[?&]code=([A-Za-z0-9]{3}-?[A-Za-z0-9]{3})/i);
+  if (fromLink) return fromLink[1].replace(/-/g, '').toUpperCase();
+  const flat = t.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const m = flat.match(/(?:SODA)?([A-Z0-9]{6})$/);
+  return m ? m[1] : '';
 }
 
 // Links always name index.html. The website would open it without the
@@ -1708,7 +1723,7 @@ function markSaved(preview) {
 // The student's own link: their sheet and their code. Shown only to them,
 // as a QR code for their phone. Opening it loads their settings there,
 // then the code leaves the address bar.
-const myLink = () => `${pageBase()}?s=${sheet}&code=${state.code}`;
+const myLink = () => `${pageBase()}?s=${sheet}&code=${showCode(state.code)}`;
 function renderSaved(preview, withPhone) {
   $('savedName').textContent = promptText(state.prompts);
   // The preview shows a made-up code, so the card can be judged as it will look.
@@ -1851,6 +1866,8 @@ async function openByCode(raw, fromLink) {
     if (fromLink) $('phoneBlock').hidden = true; // already on their phone
   } catch {
     hide('loading');
+    $('brokenTitle').textContent = "Couldn't reach the sheet";
+    $('brokenText').textContent = 'The link opened. The sheet behind it did not answer. Ask your facilitator to check that this sheet is still connected.';
     show('broken');
   }
 }
@@ -1874,6 +1891,7 @@ $('gateCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.st
    Students get one download, Download my icon: the icon with the prompt
    under it, on a white sticker, for their Miro zone.
    The teacher's board makes the rest for the whole group at once:
+     Miro badges      every student's download, in one zip
      Check-in cards   printed, bank-card size, with the code as a QR
      Laser tags       one SVG in millimetres. Coloured squares are
                       engraving, red hairlines cut each tag out.
@@ -1888,7 +1906,7 @@ function iconCells(px = state.px) {
   return out;
 }
 // File names from the prompt: soda-hours-laser-cutting-protection.
-const fileBase = () => 'soda-hours-' + (promptText(state.prompts).normalize('NFD').replace(/[̀-ͯ]/g, '')
+const fileBase = (ps = state.prompts) => 'soda-hours-' + (promptText(ps).normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'icon');
 
 function download(blob, filename) {
@@ -1913,9 +1931,11 @@ function roundRect(c, x, y, w, h, r) {
 // Miro badge. Drawn big on purpose: Miro boards get zoomed, and the pixels
 // stay hard squares at every size. The prompt is set in VT323, the page's
 // pixel face, one part per line.
-async function badgePNG() {
+// One function for both: the student's own download, and the teacher's
+// zip of the whole group. Returns the picture as a PNG file (a Blob).
+async function badgeBlob(px, prompts) {
   const P = PAGE.TAG.pngScale, m = P * 2;
-  const lines = state.prompts.slice();
+  const lines = prompts.filter(Boolean);
   const size = Math.round(P * 1.4), lineH = Math.round(size * 1.05);
   const font = `${size}px VT323, ui-monospace, monospace`;
   try { await document.fonts.load(`${size}px VT323`); } catch {}
@@ -1933,7 +1953,7 @@ async function badgePNG() {
   x.strokeStyle = 'rgba(14,13,12,0.14)'; // the page's --line, so it reads as the same sticker
   x.stroke();
   const left = Math.round((c.width - G * P) / 2);
-  for (const [cx, cy, v] of iconCells()) {
+  for (const [cx, cy, v] of iconCells(px)) {
     x.fillStyle = PALETTE[v][0];
     x.fillRect(left + cx * P, m + cy * P, P, P);
   }
@@ -1942,9 +1962,77 @@ async function badgePNG() {
   x.textAlign = 'center';
   x.textBaseline = 'top';
   lines.forEach((l, i) => x.fillText(l, c.width / 2, m + G * P + P + i * lineH));
-  c.toBlob((b) => { if (b) download(b, fileBase() + '-icon.png'); }, 'image/png');
+  return new Promise((resolve) => c.toBlob(resolve, 'image/png'));
 }
-$('pngBtn').addEventListener('click', badgePNG);
+$('pngBtn').addEventListener('click', async () => {
+  const b = await badgeBlob(state.px, state.prompts);
+  if (b) download(b, fileBase() + '-icon.png');
+});
+
+// A zip, so the teacher gets the whole group in one download instead of
+// one file per student. Files are stored as they are: PNGs are compressed
+// already, so squeezing them again saves almost nothing. This is the
+// smallest part of the zip format that Mac, Windows and phones all open:
+// each file with a short header in front, then a table of contents at the
+// end that says where each one starts. The CRC is a checksum the unzipper
+// uses to confirm each file arrived whole.
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+async function zipBlob(files) { // files: [{ name, blob }]
+  const now = new Date();
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const out = [], toc = [];
+  let offset = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer());
+    const name = new TextEncoder().encode(f.name);
+    const crc = crc32(data);
+    // The fields both headers share, from "version needed" to the name length.
+    const common = (v, o) => {
+      v.setUint16(o, 20, true);          // zip version 2.0
+      v.setUint16(o + 2, 0x0800, true);  // the name is UTF-8
+      v.setUint16(o + 4, 0, true);       // stored, not compressed
+      v.setUint16(o + 6, time, true);
+      v.setUint16(o + 8, date, true);
+      v.setUint32(o + 10, crc, true);
+      v.setUint32(o + 14, data.length, true);
+      v.setUint32(o + 18, data.length, true);
+      v.setUint16(o + 22, name.length, true);
+    };
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    common(head, 4);
+    out.push(head, name, data);
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    common(entry, 6);
+    entry.setUint32(42, offset, true);
+    toc.push(entry, name);
+    offset += 30 + name.length + data.length;
+  }
+  const tocSize = toc.reduce((n, x) => n + x.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, tocSize, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...out, ...toc, end], { type: 'application/zip' });
+}
 
 // Laser keytags for the whole group, in one file, PAGE.TAG.perRow across.
 // Each one, top to bottom: the hole, the icon, the code as a QR code or a
@@ -2049,7 +2137,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
    Two ways in, same board:
      teacher   ?s=SHEET&team      asks for the teacher key once, then
                                   every student with codes, the student
-                                  link, cards, keytags, tablet mode
+                                  link, cards, keytags, student login
      student   ?s=SHEET&board     only if the Settings tab says Yes.
                                   Icons, prompts and times, no codes.
    Seeing other icons pile up on a time slot is the nudge to come in, so
@@ -2193,6 +2281,29 @@ $('printCardsBtn').addEventListener('click', () => printCards(teacherRows, codeT
 $('tagsBtn').addEventListener('click', () => {
   const drawn = teacherRows.filter((r) => !isBlank(decodeIcon(r.icon)));
   if (drawn.length) keytagsSVG(drawn, codeType);
+});
+// Miro badges for the whole group: the same picture each student can
+// download, in one zip. Numbered in the roster's order (by prompt), so
+// two students with the same prompts don't overwrite each other. No code
+// and no name goes on a badge: Miro boards get shared beyond the class.
+$('badgesBtn').addEventListener('click', async () => {
+  const msg = $('badgesMsg'), btn = $('badgesBtn');
+  const drawn = teacherRows.filter((r) => !isBlank(decodeIcon(r.icon)));
+  const waiting = teacherRows.length - drawn.length;
+  const later = waiting ? ` ${waiting} still to draw their icon.` : '';
+  if (!drawn.length) { msg.textContent = 'No icons drawn yet.'; return; }
+  btn.disabled = true;
+  msg.textContent = 'Making badges';
+  const files = [];
+  for (const [i, r] of drawn.entries()) {
+    const ps = r.parts.length ? r.parts : String(r.prompt).split(' + ');
+    const blob = await badgeBlob(decodeIcon(r.icon), ps);
+    if (blob) files.push({ name: String(i + 1).padStart(2, '0') + '-' + fileBase(ps).replace(/^soda-hours-/, '') + '.png', blob });
+  }
+  const group = fileBase([cfg && cfg.group ? cfg.group : '']).replace(/^soda-hours-/, '');
+  download(await zipBlob(files), `soda-hours-${group === 'icon' ? 'group' : group}-miro-badges.zip`);
+  btn.disabled = false;
+  msg.textContent = `${files.length} badge${files.length === 1 ? '' : 's'}.${later}`;
 });
 document.querySelectorAll('[data-codetype]').forEach((b) => b.addEventListener('click', () => {
   codeType = b.dataset.codetype;
@@ -2368,6 +2479,36 @@ async function addOne() {
   loadBoard();
 }
 $('addGo').addEventListener('click', addOne);
+$('saveChangesBtn').addEventListener('click', async () => {
+  const students = [...$('stuList').querySelectorAll('.stu-row')].map((row, i) => ({
+    code: teacherRows[i] && teacherRows[i].code,
+    prompts: [...row.querySelectorAll('input')].map((el) => el.value.trim()),
+  })).filter((s) => s.code);
+  const msg = $('saveChangesMsg');
+  if (promptPreview) {
+    students.forEach((s) => {
+      const row = teacherRows.find((r) => r.code === s.code);
+      const parts = s.prompts.filter(Boolean);
+      if (!row || !parts.length) return;
+      row.parts = parts;
+      row.prompt = parts.join(' + ');
+    });
+    msg.textContent = 'Saved in this preview.';
+    return;
+  }
+  $('saveChangesBtn').disabled = true;
+  msg.textContent = 'Saving';
+  const d = await postJSON(api(), { action: 'saveChanges', key: teacherKey, students }).catch(() => null);
+  $('saveChangesBtn').disabled = false;
+  if (!d || !d.ok) {
+    msg.textContent = d && (d.error === 'code missing' || d.error === 'icon missing')
+      ? 'The sheet script needs the new version before icons can be redrawn.'
+      : "That didn't save. Try again.";
+    return;
+  }
+  msg.textContent = 'Saved. The sheet has these prompts, and each icon was drawn again.';
+  loadBoard();
+});
 ['add1', 'add2', 'add3'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') addOne(); }));
 
 // The settings form, from the sheet's Settings tab.
@@ -2711,7 +2852,7 @@ function showDemoBoard() {
 $('demoBoardBtn').addEventListener('click', showDemoBoard);
 
 /* ==================================================================
-   REGISTER HOURS (?s=SHEET&in, tablet mode)
+   REGISTER HOURS (?s=SHEET&in, student login)
    Alec: hours are registered only in person, in the creative space, or by
    the teacher. So only a device the teacher has unlocked with the teacher
    key can register: the lab tablet, or the teacher's own. Students can't
@@ -2745,7 +2886,7 @@ function ciBadge(img, nameEl, row) {
 }
 
 // The key is shared with the teacher page on this device (savedKey), so
-// Tablet mode opened from the board goes straight in.
+// Student login opened from the board goes straight in.
 function startTablet() {
   show('checkin');
   teacherKey = savedKey();
@@ -2912,7 +3053,7 @@ $('ciNext').addEventListener('click', ciPicker);
    80 ms apart are collected; Enter ends the scan. "SODA" + a code is a
    keytag or card, as a QR code or a barcode. The QR on a student's saved
    card (their phone link) works too. On the code box it opens their page;
-   in tablet mode it registers their hours.
+   in student login it registers their hours.
    ------------------------------------------------------------------ */
 let scanBuf = '', scanAt = 0;
 document.addEventListener('keydown', (e) => {
@@ -2922,7 +3063,7 @@ document.addEventListener('keydown', (e) => {
   if (now - scanAt > 80) scanBuf = '';
   scanAt = now;
   if (e.key === 'Enter') {
-    const c = /SODA[A-Z0-9]{6}$|[?&]code=/i.test(scanBuf) ? codeFrom(scanBuf.replace(/^.*(SODA[A-Z0-9]{6})$/i, '$1')) : '';
+    const c = /SODA[A-Z0-9]{3}-?[A-Z0-9]{3}$|[?&]code=/i.test(scanBuf) ? codeFrom(scanBuf) : '';
     scanBuf = '';
     if (c) { e.preventDefault(); if (onGate) gateGo(c); else scanned(c); }
     return;
@@ -2976,7 +3117,7 @@ $('ciNotMe').addEventListener('click', ciPicker);
      ?s=SHEET           the student link: their page on a device that knows
                         them, or the code box
      ?s=SHEET&code=C    a student's phone link, from the QR on their page
-     ?s=SHEET&in        tablet mode, with the teacher key: registering hours
+     ?s=SHEET&in        student login, with the teacher key: registering hours
      ?s=SHEET&key=K     the teacher page, from the email: signs in, then becomes &team
      ?s=SHEET&team      the teacher page, on a device that is signed in
      ?s=SHEET&board     the student board, if that sheet allows it

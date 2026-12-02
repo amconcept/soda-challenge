@@ -11,7 +11,7 @@ record; they never need to open it, but they can, and changes there show on the 
 |---|---|
 | `apps-script/hours/Code.gs` | The one script, pasted into the control sheet's Apps Script |
 | `apps-script/hours/SETUP.md` | This note |
-| `public/hours/index.html` | Teacher page, student page, tablet mode, student board |
+| `public/hours/index.html` | Teacher page, student page, student login, student board |
 | `public/live/index.html` + `world.js` | The SOD+A map |
 | `public/shared/icons.js` | The 15 colours and icon drawing, used by both pages |
 | `public/shared/codes.js` | QR codes, barcodes and pixel letters, for the phone QR, code cards and keytags |
@@ -23,7 +23,7 @@ the two together, and never change the order once icons are saved.
 ## Two links
 | Who | Link | What it is |
 |---|---|---|
-| Teacher | **Teacher page**, `/hours/?s=SHEET&key=KEY` (in the email) | Signs them in on that device, then the key leaves the address bar. Four tabs: **Students** (add, from a Rando Calrissian report or one at a time, edit prompts in place, remove), **Codes & tablet** (student link, print code cards and laser keytags, Tablet mode, open the sheet), **Who's in when**, **Settings** (days, timetable, time slots, phase dates, switches) |
+| Teacher | **Teacher page**, `/hours/?s=SHEET&key=KEY` (in the email) | Signs them in on that device, then the key leaves the address bar. Four tabs: **Students** (add, from a Rando Calrissian report or one at a time, edit prompts in place, remove), **Codes & login** (student link, print code cards and laser keytags, Miro badges for the whole group in one zip, Student login, open the sheet), **Who's in when**, **Settings** (days, timetable, time slots, phase dates, switches) |
 | Students | **Student link**, `/hours/?s=SHEET` | Their icon, times, estimate and hours. On a device that knows them: their page. Anywhere else: their code first |
 
 The map, `/live/`, is public. Both links are also at the top of the sheet's Settings tab.
@@ -41,14 +41,14 @@ tab's link updates, and devices that had the old key ask again.
    and anyone already added start unticked. **Who has which code · CSV** saves a private
    list (name, code, prompts) to their computer for handing out cards. The report's
    prompt lists become suggestions when typing prompts. Or add students one at a time.
-4. **Teacher, Codes & tablet:** print code cards (QR code or barcode) and hand them out.
-   Open **Tablet mode** on the lab tablet.
+4. **Teacher, Codes & login:** print code cards (QR code or barcode) and hand them out.
+   Open **Student login** on the lab tablet.
 5. **Students:** open the student link, type or scan their code, draw their icon, pick
    their times, give their estimate.
 6. **Each visit, in the creative space:** students register on the lab tablet (tap their
-   icon, type their code or scan their keytag), or the teacher registers them in Tablet
-   mode on their own device. Phones and home computers can't register.
-7. **Once icons are drawn:** laser keytags from Codes & tablet: the icon, the code as a
+   icon, type their code or scan their keytag), or the teacher registers them in Student
+   login on their own device. Phones and home computers can't register.
+7. **Once icons are drawn:** laser keytags from Codes & login: the icon, the code as a
    QR code or barcode, and the code in letters.
 
 For teachers who prefer the sheet: Students tab, one row per student, prompts in any form
@@ -80,7 +80,7 @@ To remove a school, delete its row in the Schools tab. The site stops answering 
 ## Scanners and keytags
 - Cards and keytags hold `SODA` + the code. A **2D scanner** reads QR codes, barcodes and
   phone screens; a **1D scanner** reads barcodes only. Any scanner that "types" what it
-  reads works: at the code box (opens their page), and in Tablet mode (registers hours).
+  reads works: at the code box (opens their page), and in Student login (registers hours).
   Scan one test keytag first.
 - Engrave keytags on material that goes dark where engraved (wood, two-tone acrylic with a
   dark core), so the code reads dark on light. Sizes are in `PAGE.TAG` in
